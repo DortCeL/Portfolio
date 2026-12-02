@@ -1,26 +1,5 @@
 import type { Profile } from "../../data/types";
-import { Field } from "../fields";
-
-type TextField = {
-  [Key in keyof Profile]: Profile[Key] extends string ? Key : never;
-}[keyof Profile];
-
-const profileFields: Array<{ label: string; key: TextField }> = [
-  { label: "First name", key: "firstName" },
-  { label: "Last name", key: "lastName" },
-  { label: "Full name", key: "fullName" },
-  { label: "Nickname", key: "nickname" },
-  { label: "Role", key: "role" },
-  { label: "Tagline", key: "tagline" },
-  { label: "Email", key: "email" },
-  { label: "Location", key: "location" },
-  { label: "GitHub", key: "github" },
-  { label: "LinkedIn", key: "linkedin" },
-  { label: "Facebook", key: "facebook" },
-  { label: "YouTube", key: "youtube" },
-  { label: "Resume path", key: "resume" },
-  { label: "Photo path", key: "photo" },
-];
+import { Field, FieldGrid, Section } from "../fields";
 
 export function ProfileTab({
   profile,
@@ -30,15 +9,80 @@ export function ProfileTab({
   onChange: (patch: Partial<Profile>) => void;
 }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      {profileFields.map(({ label, key }) => (
+    <div className="space-y-5">
+      <Section
+        title="Hero identity"
+        description="Name and role shown in the hero section at the top of the site."
+      >
+        <FieldGrid>
+          <Field
+            label="First name"
+            hint="Large hero title, first line"
+            value={profile.firstName}
+            onChange={(firstName) => onChange({ firstName })}
+          />
+          <Field
+            label="Last name"
+            hint="Large hero title, second line"
+            value={profile.lastName}
+            onChange={(lastName) => onChange({ lastName })}
+          />
+          <Field
+            label="Full name"
+            hint="Used on the photocard and alt text"
+            value={profile.fullName}
+            onChange={(fullName) => onChange({ fullName })}
+          />
+          <Field
+            label="Nickname"
+            hint="Shown on the hanging photocard"
+            value={profile.nickname}
+            onChange={(nickname) => onChange({ nickname })}
+          />
+          <Field
+            label="Role / title"
+            hint='Example: "Aspiring Software Engineer"'
+            value={profile.role}
+            onChange={(role) => onChange({ role })}
+          />
+          <Field
+            label="Location badge"
+            hint='Hero badge text, example: "Dhaka, Bangladesh"'
+            value={profile.location}
+            onChange={(location) => onChange({ location })}
+          />
+        </FieldGrid>
+      </Section>
+
+      <Section
+        title="Contact & social links"
+        description="Links used by the Download CV button, GitHub button, and footer."
+      >
+        <FieldGrid>
+          <Field label="Email" value={profile.email} onChange={(email) => onChange({ email })} />
+          <Field
+            label="Resume / CV file path"
+            hint='Public file path, example: "/Ismail_Hossain_Resume.pdf"'
+            value={profile.resume}
+            onChange={(resume) => onChange({ resume })}
+            mono
+          />
+          <Field label="GitHub URL" value={profile.github} onChange={(github) => onChange({ github })} mono />
+          <Field label="LinkedIn URL" value={profile.linkedin} onChange={(linkedin) => onChange({ linkedin })} mono />
+          <Field label="Facebook URL" value={profile.facebook} onChange={(facebook) => onChange({ facebook })} mono />
+          <Field label="YouTube URL" value={profile.youtube} onChange={(youtube) => onChange({ youtube })} mono />
+        </FieldGrid>
+      </Section>
+
+      <Section title="Photo" description="Portrait used in the hanging photocard on the hero.">
         <Field
-          key={key}
-          label={label}
-          value={String(profile[key] ?? "")}
-          onChange={(value) => onChange({ [key]: value })}
+          label="Photo path"
+          hint='Public image path, example: "/me.jpg"'
+          value={profile.photo}
+          onChange={(photo) => onChange({ photo })}
+          mono
         />
-      ))}
+      </Section>
     </div>
   );
 }

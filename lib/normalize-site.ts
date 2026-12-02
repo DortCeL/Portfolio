@@ -102,11 +102,18 @@ function cleanProfile(saved: Partial<Profile> | undefined, fallback: Profile): P
   profile.bio = readStringList(saved?.bio, fallback.bio);
   profile.skills = readStringList(saved?.skills, fallback.skills);
   profile.tools = readStringList(saved?.tools, fallback.tools);
-  profile.tenure = Array.isArray(saved?.tenure)
-    ? saved.tenure
-        .filter((item) => item && typeof item.label === "string")
-        .map((item) => ({ years: readString(item.years), label: item.label }))
-    : fallback.tenure;
+  profile.schooling = Array.isArray(saved?.schooling)
+    ? saved.schooling
+        .filter((item) => item && typeof item.school === "string")
+        .map((item) => ({
+          exam: readString(item.exam),
+          school: item.school,
+          period: readString(item.period),
+          result: readString(item.result),
+          resultMax: readString(item.resultMax, "5.00"),
+          resultLabel: readString(item.resultLabel, "GPA"),
+        }))
+    : fallback.schooling;
   profile.traits = Array.isArray(saved?.traits)
     ? saved.traits
         .filter((item) => item && typeof item.label === "string")

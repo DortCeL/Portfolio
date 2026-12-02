@@ -1,23 +1,89 @@
 "use client";
 
-import { FloatSpark, GearBug } from "./creatures/Cast";
+import { motion, useReducedMotion } from "framer-motion";
+import { getStackIcon } from "./stackIcons";
 
-function Belt({ items, reverse = false }: { items: string[]; reverse?: boolean }) {
-  if (items.length === 0) return null;
+function StackCard({
+  label,
+  index,
+  tone = "skill",
+}: {
+  label: string;
+  index: number;
+  tone?: "skill" | "tool";
+}) {
+  const reduce = useReducedMotion();
+  const icon = getStackIcon(label);
+  const Icon = icon?.Icon;
+
   return (
-    <div className="belt" aria-hidden>
-      <div className={`belt-track${reverse ? " reverse" : ""}`}>
-        {[0, 1].map((copy) => (
-          <div className="belt-group" key={copy}>
-            {items.map((item) => (
-              <span key={`${copy}-${item}`}>
-                {item}
-                <i>✦</i>
-              </span>
-            ))}
-          </div>
+    <motion.li
+      className={`stack-card stack-card--${tone}`}
+      style={{ ["--i" as string]: index, ["--icon" as string]: icon?.color ?? "currentColor" }}
+      initial={reduce ? false : { opacity: 0, y: 22, scale: 0.96 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.35 }}
+      transition={{
+        duration: 0.45,
+        delay: reduce ? 0 : Math.min(index * 0.045, 0.55),
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      whileHover={
+        reduce
+          ? undefined
+          : {
+              y: -6,
+              scale: 1.035,
+              transition: { type: "spring", stiffness: 420, damping: 22 },
+            }
+      }
+      whileTap={reduce ? undefined : { scale: 0.98 }}
+    >
+      <motion.span
+        className="stack-card-glow"
+        aria-hidden
+        animate={
+          reduce
+            ? undefined
+            : {
+                opacity: [0.28, 0.55, 0.28],
+                scale: [1, 1.08, 1],
+              }
+        }
+        transition={{
+          duration: 3.6 + (index % 5) * 0.35,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: (index % 7) * 0.2,
+        }}
+      />
+      <span className="stack-card-icon" aria-hidden>
+        {Icon ? <Icon /> : <span className="stack-card-mark" />}
+      </span>
+      <span className="stack-card-label">{label}</span>
+    </motion.li>
+  );
+}
+
+function StackGroup({
+  title,
+  items,
+  tone,
+}: {
+  title: string;
+  items: string[];
+  tone: "skill" | "tool";
+}) {
+  if (items.length === 0) return null;
+
+  return (
+    <div className="stack-group">
+      <p className="kicker">{title}</p>
+      <ul className="stack-grid">
+        {items.map((item, index) => (
+          <StackCard key={item} label={item} index={index} tone={tone} />
         ))}
-      </div>
+      </ul>
     </div>
   );
 }
@@ -27,46 +93,18 @@ export function Stacks({ skills, tools }: { skills: string[]; tools: string[] })
 
   return (
     <section id="stacks" className="band stacks-band">
-      <FloatSpark className="stack-spark stack-spark-a" delay={0.3} />
-      <FloatSpark className="stack-spark stack-spark-b" delay={1.4} />
-      <div className="belt-wrap">
-        <Belt items={skills} />
-      </div>
-      {cleanTools.length > 0 && (
-        <div className="belt-wrap" style={{ borderTop: "none" }}>
-          <Belt items={cleanTools} reverse />
-        </div>
-      )}
-
-      <div className="band-inner" style={{ paddingTop: "3.5rem" }}>
+      <div className="band-inner">
         <header className="section-head reveal-up stacks-head">
           <div>
-            <p className="kicker">Loadout</p>
             <h2>What I build with</h2>
+            <p className="lede">Languages, frameworks, and the everyday tools I reach for.</p>
           </div>
-          <GearBug className="stacks-mascot" />
         </header>
-        <ul className="chip-cloud">
-          {skills.map((skill) => (
-            <li key={skill}>
-              <span className="chip">{skill}</span>
-            </li>
-          ))}
-        </ul>
-        {cleanTools.length > 0 && (
-          <>
-            <p className="kicker" style={{ marginTop: "2.2rem" }}>
-              Tools
-            </p>
-            <ul className="chip-cloud">
-              {cleanTools.map((tool) => (
-                <li key={tool}>
-                  <span className="chip">{tool}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+
+        <div className="stack-panels">
+          <StackGroup title="Skills" items={skills} tone="skill" />
+          <StackGroup title="Tools" items={cleanTools} tone="tool" />
+        </div>
       </div>
     </section>
   );

@@ -32,7 +32,7 @@ function CountUp({ value, digits = 0 }: { value: number; digits?: number }) {
         };
         frame = requestAnimationFrame(tick);
       },
-      { threshold: 0.5 },
+      { threshold: 0.45 },
     );
     observer.observe(element);
     return () => {
@@ -59,7 +59,7 @@ function Meter({ value }: { value: number }) {
       ([entry]) => {
         if (entry?.isIntersecting) element.classList.add("is-on");
       },
-      { threshold: 0.5 },
+      { threshold: 0.45 },
     );
     observer.observe(element);
     return () => observer.disconnect();
@@ -73,7 +73,7 @@ function Meter({ value }: { value: number }) {
 }
 
 export function Experience({ profile }: { profile: Profile }) {
-  const { education, leetcode, tenure } = profile;
+  const { education, leetcode, schooling } = profile;
   const cgpa = Number(education.cgpa);
   const cgpaWidth = Number.isFinite(cgpa) ? (cgpa / 4) * 100 : 0;
 
@@ -81,9 +81,8 @@ export function Experience({ profile }: { profile: Profile }) {
     <section id="experience" className="band">
       <div className="band-inner">
         <header className="section-head reveal-up">
-          <p className="kicker">Track record</p>
           <h2>So far</h2>
-          <p className="lede">School, practice, and the years I&apos;ve spent actually building.</p>
+          <p className="lede">School, college, and university.</p>
         </header>
 
         <div className="glass-grid">
@@ -110,12 +109,7 @@ export function Experience({ profile }: { profile: Profile }) {
           <article className="glass-card reveal-up">
             <div className="flex items-center justify-between gap-2">
               <p className="kicker">LeetCode</p>
-              <a
-                href={leetcode.url}
-                target="_blank"
-                rel="noreferrer"
-                className="link-pill"
-              >
+              <a href={leetcode.url} target="_blank" rel="noreferrer" className="link-pill">
                 {leetcode.handle || "Profile"}
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
@@ -149,13 +143,28 @@ export function Experience({ profile }: { profile: Profile }) {
           </article>
         </div>
 
-        <div className="tenure-grid">
-          {tenure.map((item) => (
-            <article key={item.label} className="glass-card reveal-up">
-              <p className="stat-xl">{item.years}</p>
-              <p className="muted mt-2 font-mono text-[11px] tracking-[0.14em] uppercase">{item.label}</p>
-            </article>
-          ))}
+        <div className="edu-path mt-4">
+          {schooling.map((stage) => {
+            const result = Number(stage.result);
+            const max = Number(stage.resultMax) || 5;
+            return (
+              <article key={`${stage.exam}-${stage.school}`} className="edu-stop glass-card reveal-up">
+                <span className="edu-node" aria-hidden />
+                <p className="edu-exam">{stage.exam}</p>
+                <h3 className="edu-school">{stage.school}</h3>
+                <p className="edu-period">{stage.period}</p>
+                <div className="edu-score">
+                  <p className="stat-xl">
+                    <CountUp value={Number.isFinite(result) ? result : 0} digits={2} />
+                  </p>
+                  <span className="muted font-mono text-sm">
+                    / {max.toFixed(2)} {stage.resultLabel}
+                  </span>
+                </div>
+                <Meter value={max > 0 && Number.isFinite(result) ? (result / max) * 100 : 0} />
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

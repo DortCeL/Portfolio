@@ -4,10 +4,10 @@ export type {
   Profile,
   Project,
   ProjectTag,
+  SchoolingStage,
   SiteContent,
   Sticker,
   TagTone,
-  TenureStat,
   Trait,
 } from "./types";
 

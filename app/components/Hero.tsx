@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, type MouseEvent } from "react";
 import type { Profile } from "../data/types";
-import { FloatSpark, OrbitBuddy } from "./creatures/Cast";
 import { HangingPhoto } from "./effects/HangingPhoto";
 import { LightningField } from "./effects/LightningField";
 
@@ -31,6 +30,7 @@ export function Hero({ profile }: { profile: Profile }) {
   const gridRef = useRef<HTMLDivElement>(null);
   const orbA = useRef<HTMLDivElement>(null);
   const orbB = useRef<HTMLDivElement>(null);
+  const bloomRef = useRef<HTMLDivElement>(null);
   const spotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -77,6 +77,7 @@ export function Hero({ profile }: { profile: Profile }) {
     if (gridRef.current) gridRef.current.style.transform = `translate3d(${px * -28}px, ${py * -22}px, 0)`;
     if (orbA.current) orbA.current.style.transform = `translate3d(${px * 46}px, ${py * 30}px, 0)`;
     if (orbB.current) orbB.current.style.transform = `translate3d(${px * -36}px, ${py * 24}px, 0)`;
+    if (bloomRef.current) bloomRef.current.style.transform = `translate3d(${px * 22}px, ${py * 16}px, 0)`;
   };
 
   return (
@@ -84,6 +85,7 @@ export function Hero({ profile }: { profile: Profile }) {
       <div ref={gridRef} className="hero-grid" aria-hidden />
       <div ref={orbA} className="hero-orb hero-orb-a" aria-hidden />
       <div ref={orbB} className="hero-orb hero-orb-b" aria-hidden />
+      <div ref={bloomRef} className="hero-bloom" aria-hidden />
       <LightningField />
       <div ref={spotRef} className="hero-spot" aria-hidden />
       <div className="hero-scrim" aria-hidden />
@@ -92,37 +94,19 @@ export function Hero({ profile }: { profile: Profile }) {
         <div ref={copyRef} className="hero-copy">
           <p className="status-pill">
             <i className="status-dot" aria-hidden />
-            Open to internships · {profile.location}
+            {profile.location}
           </p>
           <h1 className="hero-title">
             <Rise text={profile.firstName} className="hero-name" />
             <Rise text={profile.lastName} className="hero-outline" delay={0.08} />
           </h1>
           <p className="hero-role">{profile.role}</p>
-          <p className="hero-sentence">
-            {profile.education.status} at {profile.education.schoolShort}. I build full-stack
-            products, and I&apos;m looking for an internship or a junior role.
-          </p>
-          <div className="hero-stats">
-            <p className="hero-stat">
-              <strong>{profile.education.cgpa}</strong>
-              <span>CGPA</span>
-            </p>
-            <p className="hero-stat">
-              <strong>{profile.leetcode.solved}</strong>
-              <span>LeetCode</span>
-            </p>
-            <p className="hero-stat">
-              <strong>{profile.education.schoolShort}</strong>
-              <span>{profile.education.status}</span>
-            </p>
-          </div>
           <div className="hero-actions">
-            <a className="btn btn-solid" href="#projects">
-              See the work
+            <a className="btn btn-solid btn-cv" href={profile.resume} download="Ismail_Hossain_Resume.pdf">
+              Download CV
             </a>
-            <a className="btn btn-ghost" href={profile.resume} download>
-              Resume
+            <a className="btn btn-ghost" href="#projects">
+              See the work
             </a>
             <a className="btn btn-ghost" href={profile.github} target="_blank" rel="noreferrer">
               GitHub
@@ -131,9 +115,6 @@ export function Hero({ profile }: { profile: Profile }) {
         </div>
 
         <div ref={portraitRef} className="hero-portrait">
-          <OrbitBuddy className="hero-buddy" />
-          <FloatSpark className="hero-spark hero-spark-a" delay={0.4} />
-          <FloatSpark className="hero-spark hero-spark-b" delay={1.6} />
           <HangingPhoto
             src={profile.photo || "/me.jpg"}
             alt={profile.fullName}

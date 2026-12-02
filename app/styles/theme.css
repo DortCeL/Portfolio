@@ -2,6 +2,7 @@
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex), ui-monospace, monospace;
   --font-display: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-hero: var(--font-syne), var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
 
   --color-manga-black: #0c0c0d;
   --color-manga-charcoal: #1c1917;
@@ -43,28 +44,28 @@
 }
 
 html[data-theme="light"] {
-  --bg: #f3efe6;
-  --bg-rgb: 243 239 230;
-  --fg: #1c1e24;
-  --fg-rgb: 28 30 36;
-  --on-solid: #f6f3ec;
+  --bg: #efe9dc;
+  --bg-rgb: 239 233 220;
+  --fg: #12141a;
+  --fg-rgb: 18 20 26;
+  --on-solid: #f7f3ea;
   --solid-hover: #2a2e38;
   --panel: #fffdf8;
-  --glass: rgb(255 252 247 / 0.86);
-  --wash: 28 30 36;
-  --amber: #8a5a32;
-  --amber-rgb: 138 90 50;
-  --amber-soft: #8a5a32;
-  --cyan: #0e7490;
-  --cyan-rgb: 14 116 144;
-  --glow-rgb: 14 116 144;
-  --easy: #157a45;
-  --med: #9a6700;
-  --hard: #be123c;
-  --string: rgb(28 30 36 / 0.62);
-  --bolt: #0e7490;
-  --nav-shadow: 0 10px 30px rgb(28 30 36 / 0.08);
-  --scrollbar: #c4bdb2;
+  --glass: rgb(255 252 247 / 0.9);
+  --wash: 18 20 26;
+  --amber: #7a4d28;
+  --amber-rgb: 122 77 40;
+  --amber-soft: #7a4d28;
+  --cyan: #0b647a;
+  --cyan-rgb: 11 100 122;
+  --glow-rgb: 11 100 122;
+  --easy: #0f6b3c;
+  --med: #8a5b00;
+  --hard: #a70f35;
+  --string: rgb(18 20 26 / 0.78);
+  --bolt: #0b647a;
+  --nav-shadow: 0 12px 32px rgb(18 20 26 / 0.12);
+  --scrollbar: #b5aea1;
   --background: var(--bg);
   --foreground: var(--fg);
   color-scheme: light;

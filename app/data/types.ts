@@ -26,6 +26,15 @@ export type Education = {
   cgpa: string;
 };
 
+export type SchoolingStage = {
+  exam: string;
+  school: string;
+  period: string;
+  result: string;
+  resultMax: string;
+  resultLabel: string;
+};
+
 export type LeetCodeStats = {
   url: string;
   handle: string;
@@ -35,7 +44,6 @@ export type LeetCodeStats = {
   hard: number;
 };
 
-export type TenureStat = { years: string; label: string };
 export type Trait = { label: string; note: string };
 
 export type Profile = {
@@ -56,8 +64,8 @@ export type Profile = {
   photo: string;
   bio: string[];
   education: Education;
+  schooling: SchoolingStage[];
   leetcode: LeetCodeStats;
-  tenure: TenureStat[];
   skills: string[];
   tools: string[];
   traits: Trait[];

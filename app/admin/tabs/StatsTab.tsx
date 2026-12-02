@@ -1,8 +1,12 @@
-import type { Profile, TenureStat } from "../../data/types";
-import { Field, Lines } from "../fields";
+import type { Profile, SchoolingStage } from "../../data/types";
+import { AdminButton, Field, FieldGrid, Lines, Section } from "../fields";
 
-function replaceTenure(tenure: TenureStat[], index: number, patch: Partial<TenureStat>) {
-  return tenure.map((stat, statIndex) => (statIndex === index ? { ...stat, ...patch } : stat));
+function replaceSchooling(
+  schooling: SchoolingStage[],
+  index: number,
+  patch: Partial<SchoolingStage>,
+) {
+  return schooling.map((stage, stageIndex) => (stageIndex === index ? { ...stage, ...patch } : stage));
 }
 
 export function StatsTab({
@@ -16,60 +20,198 @@ export function StatsTab({
   const leetcode = profile.leetcode;
 
   return (
-    <div className="space-y-8">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="School" value={education.school} onChange={(school) => onChange({ education: { ...education, school } })} />
-        <Field label="Short name" value={education.schoolShort} onChange={(schoolShort) => onChange({ education: { ...education, schoolShort } })} />
-        <Field label="Degree" value={education.degree} onChange={(degree) => onChange({ education: { ...education, degree } })} />
-        <Field label="Period" value={education.period} onChange={(period) => onChange({ education: { ...education, period } })} />
-        <Field label="Status" value={education.status} onChange={(status) => onChange({ education: { ...education, status } })} />
-        <Field label="CGPA" value={education.cgpa} onChange={(cgpa) => onChange({ education: { ...education, cgpa } })} />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="LeetCode URL" value={leetcode.url} onChange={(url) => onChange({ leetcode: { ...leetcode, url } })} />
-        <Field label="LeetCode handle" value={leetcode.handle} onChange={(handle) => onChange({ leetcode: { ...leetcode, handle } })} />
-        <Field label="Solved" type="number" value={String(leetcode.solved)} onChange={(solved) => onChange({ leetcode: { ...leetcode, solved: Number(solved) || 0 } })} />
-        <Field label="Easy" type="number" value={String(leetcode.easy)} onChange={(easy) => onChange({ leetcode: { ...leetcode, easy: Number(easy) || 0 } })} />
-        <Field label="Medium" type="number" value={String(leetcode.medium)} onChange={(medium) => onChange({ leetcode: { ...leetcode, medium: Number(medium) || 0 } })} />
-        <Field label="Hard" type="number" value={String(leetcode.hard)} onChange={(hard) => onChange({ leetcode: { ...leetcode, hard: Number(hard) || 0 } })} />
-      </div>
-      <div className="space-y-3">
-        <p className="font-mono text-[10px] font-bold tracking-wider text-manga-orange uppercase">
-          Tenure
-        </p>
-        {profile.tenure.map((stat, index) => (
-          <div key={index} className="grid gap-2 sm:grid-cols-[8rem_1fr_auto]">
-            <input
-              value={stat.years}
-              onChange={(event) => onChange({ tenure: replaceTenure(profile.tenure, index, { years: event.target.value }) })}
-              className="border-2 border-manga-black px-2 py-1.5 text-sm"
-              placeholder="5+"
-            />
-            <input
-              value={stat.label}
-              onChange={(event) => onChange({ tenure: replaceTenure(profile.tenure, index, { label: event.target.value }) })}
-              className="border-2 border-manga-black px-2 py-1.5 text-sm"
-              placeholder="Web projects"
-            />
-            <button
-              type="button"
-              onClick={() => onChange({ tenure: profile.tenure.filter((_, statIndex) => statIndex !== index) })}
-              className="border-2 border-manga-black px-2 text-xs font-black uppercase"
-            >
-              Remove
-            </button>
-          </div>
-        ))}
-        <button
-          type="button"
-          onClick={() => onChange({ tenure: [...profile.tenure, { years: "", label: "" }] })}
-          className="border-2 border-manga-black bg-manga-yellow px-3 py-1.5 text-xs font-black uppercase"
-        >
-          Add stat
-        </button>
-      </div>
-      <Lines label="Skills" hint="One skill per line." value={profile.skills} onChange={(skills) => onChange({ skills })} />
-      <Lines label="Tools" hint="One tool per line. Shown under the skill chips." value={profile.tools} onChange={(tools) => onChange({ tools })} />
+    <div className="space-y-5">
+      <Section
+        title="School & college"
+        description="Earlier education shown in the About sidebar timeline (SSC, HSC, etc.)."
+      >
+        <div className="space-y-3">
+          {profile.schooling.map((stage, index) => (
+            <div key={index} className="rounded-xl border border-white/10 bg-[#0c0f16] p-4">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <p className="text-xs font-black uppercase tracking-wide text-white/60">
+                  Stage {index + 1}
+                  {stage.exam ? ` · ${stage.exam}` : ""}
+                </p>
+                <AdminButton
+                  tone="danger"
+                  onClick={() =>
+                    onChange({ schooling: profile.schooling.filter((_, stageIndex) => stageIndex !== index) })
+                  }
+                >
+                  Remove stage
+                </AdminButton>
+              </div>
+              <FieldGrid>
+                <Field
+                  label="Exam / level"
+                  hint='Example: "SSC" or "HSC"'
+                  value={stage.exam}
+                  onChange={(exam) => onChange({ schooling: replaceSchooling(profile.schooling, index, { exam }) })}
+                />
+                <Field
+                  label="School / college name"
+                  value={stage.school}
+                  onChange={(school) => onChange({ schooling: replaceSchooling(profile.schooling, index, { school }) })}
+                />
+                <Field
+                  label="Period label"
+                  hint='Optional short label, example: "Secondary"'
+                  value={stage.period}
+                  onChange={(period) => onChange({ schooling: replaceSchooling(profile.schooling, index, { period }) })}
+                />
+                <Field
+                  label="Result label"
+                  hint='Usually "GPA"'
+                  value={stage.resultLabel}
+                  onChange={(resultLabel) =>
+                    onChange({ schooling: replaceSchooling(profile.schooling, index, { resultLabel }) })
+                  }
+                />
+                <Field
+                  label="Result / GPA"
+                  hint='Example: "5.00"'
+                  value={stage.result}
+                  onChange={(result) => onChange({ schooling: replaceSchooling(profile.schooling, index, { result }) })}
+                />
+                <Field
+                  label="Result max"
+                  hint='Example: "5.00"'
+                  value={stage.resultMax}
+                  onChange={(resultMax) =>
+                    onChange({ schooling: replaceSchooling(profile.schooling, index, { resultMax }) })
+                  }
+                />
+              </FieldGrid>
+            </div>
+          ))}
+          <AdminButton
+            tone="primary"
+            onClick={() =>
+              onChange({
+                schooling: [
+                  ...profile.schooling,
+                  { exam: "", school: "", period: "", result: "", resultMax: "5.00", resultLabel: "GPA" },
+                ],
+              })
+            }
+          >
+            Add school / college stage
+          </AdminButton>
+        </div>
+      </Section>
+
+      <Section
+        title="University"
+        description="Final education stop in the About sidebar, and CGPA used elsewhere in content."
+      >
+        <FieldGrid>
+          <Field
+            label="University name"
+            value={education.school}
+            onChange={(school) => onChange({ education: { ...education, school } })}
+          />
+          <Field
+            label="Short name"
+            hint='Example: "AUST"'
+            value={education.schoolShort}
+            onChange={(schoolShort) => onChange({ education: { ...education, schoolShort } })}
+          />
+          <Field
+            label="Degree / subject"
+            hint='Example: "B.Sc. in Computer Science & Engineering"'
+            value={education.degree}
+            onChange={(degree) => onChange({ education: { ...education, degree } })}
+          />
+          <Field
+            label="Period"
+            hint='Example: "2022 — Present"'
+            value={education.period}
+            onChange={(period) => onChange({ education: { ...education, period } })}
+          />
+          <Field
+            label="Status badge"
+            hint='Example: "Final semester" or "Graduate"'
+            value={education.status}
+            onChange={(status) => onChange({ education: { ...education, status } })}
+          />
+          <Field
+            label="CGPA"
+            hint='Example: "3.52"'
+            value={education.cgpa}
+            onChange={(cgpa) => onChange({ education: { ...education, cgpa } })}
+          />
+        </FieldGrid>
+      </Section>
+
+      <Section
+        title="Skills"
+        description="Cards in the Loadout section. Use the exact names that already have icons when possible."
+      >
+        <Lines
+          label="Skill list"
+          hint="One skill per line. Examples: React, TypeScript, Next.js"
+          value={profile.skills}
+          onChange={(skills) => onChange({ skills })}
+          rows={10}
+        />
+      </Section>
+
+      <Section
+        title="Tools"
+        description="Second card group in the Loadout section."
+      >
+        <Lines
+          label="Tool list"
+          hint="One tool per line. Examples: VS Code, Figma, Docker"
+          value={profile.tools}
+          onChange={(tools) => onChange({ tools })}
+          rows={6}
+        />
+      </Section>
+
+      <Section
+        title="LeetCode stats"
+        description="Stored in content for optional use. Not currently shown in the public About section."
+      >
+        <FieldGrid>
+          <Field
+            label="Profile URL"
+            value={leetcode.url}
+            onChange={(url) => onChange({ leetcode: { ...leetcode, url } })}
+            mono
+          />
+          <Field
+            label="Handle"
+            value={leetcode.handle}
+            onChange={(handle) => onChange({ leetcode: { ...leetcode, handle } })}
+          />
+          <Field
+            label="Total solved"
+            type="number"
+            value={String(leetcode.solved)}
+            onChange={(solved) => onChange({ leetcode: { ...leetcode, solved: Number(solved) || 0 } })}
+          />
+          <Field
+            label="Easy"
+            type="number"
+            value={String(leetcode.easy)}
+            onChange={(easy) => onChange({ leetcode: { ...leetcode, easy: Number(easy) || 0 } })}
+          />
+          <Field
+            label="Medium"
+            type="number"
+            value={String(leetcode.medium)}
+            onChange={(medium) => onChange({ leetcode: { ...leetcode, medium: Number(medium) || 0 } })}
+          />
+          <Field
+            label="Hard"
+            type="number"
+            value={String(leetcode.hard)}
+            onChange={(hard) => onChange({ leetcode: { ...leetcode, hard: Number(hard) || 0 } })}
+          />
+        </FieldGrid>
+      </Section>
     </div>
   );
 }

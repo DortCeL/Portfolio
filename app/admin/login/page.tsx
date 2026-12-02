@@ -6,14 +6,15 @@ export default async function LoginPage() {
   if (await isAdmin()) redirect("/admin");
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-manga-paper px-4 text-manga-black">
-      <div className="w-full max-w-sm border-[3px] border-manga-black bg-white p-6 shadow-[8px_8px_0_#0c0c0d]">
-        <p className="font-mono text-[11px] font-bold tracking-wider text-manga-orange uppercase">
-          // Portfolio admin
+    <main className="flex min-h-screen items-center justify-center px-4 text-[#f4f1ea]">
+      <div className="w-full max-w-sm rounded-3xl border border-white/10 bg-[#10141c] p-6 shadow-[0_24px_80px_rgb(0_0_0_/_0.45)]">
+        <p className="font-mono text-[11px] font-bold tracking-wider text-[#e8a46a] uppercase">
+          Portfolio admin
         </p>
-        <h1 className="mt-2 text-3xl font-black italic">Sign in</h1>
-        <p className="mt-2 text-sm text-manga-black/70">
-          This is only for you. The password lives in ADMIN_PASSWORD.
+        <h1 className="mt-2 text-3xl font-black tracking-tight">Sign in</h1>
+        <p className="mt-2 text-sm leading-relaxed text-white/55">
+          Private editor for your portfolio content. Password comes from{" "}
+          <code className="font-mono text-[12px] text-[#e8a46a]">ADMIN_PASSWORD</code>.
         </p>
         <div className="mt-6">
           <LoginForm />

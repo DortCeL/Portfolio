@@ -52,7 +52,7 @@ export function LightningField() {
     let frame = 0;
     let running = true;
     let visible = true;
-    let ambientIn = 700;
+    let ambientIn = 400;
     let lastPointer = { x: 0, y: 0, at: 0 };
     let lastMouseBolt = 0;
 
@@ -132,7 +132,7 @@ export function LightningField() {
       if (visible && document.visibilityState !== "hidden") {
         ambientIn -= dt;
         if (ambientIn <= 0) {
-          ambientIn = 1600 + Math.random() * 2600;
+          ambientIn = 900 + Math.random() * 1600;
           const endX = rect.width * (0.15 + Math.random() * 0.7);
           const endY = rect.height * (0.25 + Math.random() * 0.55);
           spawn(endX + (Math.random() - 0.5) * 40, -10, endX, endY, true);
@@ -148,25 +148,25 @@ export function LightningField() {
         }
         const alpha = bolt.life / bolt.maxLife;
         const light = document.documentElement.dataset.theme === "light";
-        const aura = light ? "rgba(14, 116, 144, 0.4)" : "rgba(126, 231, 255, 0.45)";
+        const aura = light ? "rgba(14, 116, 144, 0.55)" : "rgba(126, 231, 255, 0.62)";
         const core = light ? "#1c1e24" : "#f4fbff";
         const forkColor = light ? "#8a5a32" : "#d7c4ff";
         const tipRgb = light ? "28, 30, 36" : "244, 251, 255";
-        drawPath(bolt.points, bolt.width + 3.5, aura, alpha * 0.55, 18);
-        drawPath(bolt.points, bolt.width, core, alpha, 8);
+        drawPath(bolt.points, bolt.width + 4.2, aura, alpha * 0.72, 26);
+        drawPath(bolt.points, bolt.width + 0.4, core, Math.min(1, alpha * 1.1), 12);
         for (const fork of bolt.forks) {
-          drawPath(fork, 1, forkColor, alpha * 0.7, 10);
+          drawPath(fork, 1.15, forkColor, alpha * 0.85, 14);
         }
         const tip = bolt.points[bolt.points.length - 1];
-        if (tip && alpha > 0.4) {
-          const glow = context.createRadialGradient(tip.x, tip.y, 0, tip.x, tip.y, 70);
-          glow.addColorStop(0, `rgba(${tipRgb}, ${alpha * 0.35})`);
+        if (tip && alpha > 0.35) {
+          const glow = context.createRadialGradient(tip.x, tip.y, 0, tip.x, tip.y, 95);
+          glow.addColorStop(0, `rgba(${tipRgb}, ${alpha * 0.48})`);
           glow.addColorStop(1, `rgba(${tipRgb}, 0)`);
           context.fillStyle = glow;
           context.globalAlpha = 1;
           context.shadowBlur = 0;
           context.beginPath();
-          context.arc(tip.x, tip.y, 70, 0, Math.PI * 2);
+          context.arc(tip.x, tip.y, 95, 0, Math.PI * 2);
           context.fill();
         }
       }

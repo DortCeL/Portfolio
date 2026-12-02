@@ -3,14 +3,42 @@
 import { useState } from "react";
 import type { Profile, Project, SiteContent } from "../data/types";
 import { logoutAction, saveContentAction } from "./actions";
+import { AdminButton } from "./fields";
 import { AboutTab } from "./tabs/AboutTab";
 import { ProfileTab } from "./tabs/ProfileTab";
 import { ProjectsTab } from "./tabs/ProjectsTab";
 import { StatsTab } from "./tabs/StatsTab";
 import { StickersTab } from "./tabs/StickersTab";
 
-const tabs = ["Profile", "About", "Stats", "Projects", "Stickers"] as const;
-type EditorTab = (typeof tabs)[number];
+const tabs = [
+  {
+    id: "Profile",
+    label: "Hero & profile",
+    blurb: "Name, role, location badge, CV, social links, photo",
+  },
+  {
+    id: "About",
+    label: "About me",
+    blurb: "Bio paragraphs in the About section",
+  },
+  {
+    id: "Stats",
+    label: "Education & skills",
+    blurb: "School timeline, university, skills, tools",
+  },
+  {
+    id: "Projects",
+    label: "Projects",
+    blurb: "Titles, badges, descriptions, live & GitHub links",
+  },
+  {
+    id: "Stickers",
+    label: "Stickers",
+    blurb: "Optional decorative stickers",
+  },
+] as const;
+
+type EditorTab = (typeof tabs)[number]["id"];
 type SaveState = "idle" | "saving" | "saved" | "error";
 
 export function AdminEditor({
@@ -25,6 +53,8 @@ export function AdminEditor({
   const [selectedProjectId, setSelectedProjectId] = useState(initial.projects[0]?.id ?? "");
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [errorMessage, setErrorMessage] = useState("");
+
+  const activeTab = tabs.find((item) => item.id === tab) ?? tabs[0];
 
   const markDirty = () => setSaveState("idle");
 
@@ -74,60 +104,90 @@ export function AdminEditor({
   };
 
   return (
-    <main className="min-h-screen bg-manga-paper px-4 py-8 text-manga-black sm:px-6">
-      <div className="mx-auto max-w-5xl">
+    <main className="px-4 py-8 text-[#f4f1ea] sm:px-6">
+      <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-[11px] font-bold tracking-wider text-manga-orange uppercase">
-              // Admin
+            <p className="font-mono text-[11px] font-bold tracking-wider text-[#e8a46a] uppercase">
+              Portfolio admin
             </p>
-            <h1 className="text-4xl font-black italic">Edit the site</h1>
+            <h1 className="mt-1 text-4xl font-black tracking-tight text-[#f4f1ea]">Edit site content</h1>
+            <p className="mt-2 max-w-xl text-sm text-white/55">
+              Every field below maps to something visible on the public site. Labels say exactly what each
+              control changes.
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <a href="/" className="border-2 border-manga-black bg-white px-3 py-2 text-xs font-black uppercase">
-              View site
+            <a
+              href="/"
+              className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-[#1a1f2b] px-3 py-2 text-xs font-black tracking-wide text-[#f4f1ea] uppercase transition hover:border-white/30 hover:bg-[#222836]"
+            >
+              View live site
             </a>
             <form action={logoutAction}>
-              <button type="submit" className="border-2 border-manga-black bg-white px-3 py-2 text-xs font-black uppercase">
+              <AdminButton type="submit" tone="ghost">
                 Log out
-              </button>
+              </AdminButton>
             </form>
-            <button
-              type="button"
-              onClick={save}
-              disabled={saveState === "saving" || !dbReady}
-              className="border-2 border-manga-black bg-manga-yellow px-3 py-2 text-xs font-black uppercase shadow-[3px_3px_0_#0c0c0d] disabled:opacity-50"
-            >
-              {saveState === "saving" ? "Saving..." : saveState === "saved" ? "Saved" : "Save"}
-            </button>
+            <AdminButton tone="primary" onClick={save} disabled={saveState === "saving" || !dbReady}>
+              {saveState === "saving"
+                ? "Saving changes..."
+                : saveState === "saved"
+                  ? "All changes saved"
+                  : "Save changes"}
+            </AdminButton>
           </div>
         </div>
 
         {!dbReady && (
-          <p className="mt-4 border-2 border-manga-red bg-white px-3 py-2 text-sm">
-            MONGODB_URI is not set, so saves will fail. The public site is still using the built-in copy.
+          <p className="mt-5 rounded-xl border border-rose-400/35 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+            <strong>Database not connected.</strong> Set <code className="font-mono">MONGODB_URI</code> so
+            Save changes can persist. Until then, the public site keeps using the built-in default content.
           </p>
         )}
         {saveState === "error" && (
-          <p className="mt-4 border-2 border-manga-red bg-white px-3 py-2 text-sm">{errorMessage}</p>
+          <p className="mt-5 rounded-xl border border-rose-400/35 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+            {errorMessage}
+          </p>
+        )}
+        {saveState === "saved" && dbReady && (
+          <p className="mt-5 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+            Saved. Refresh the public site to see the latest content.
+          </p>
         )}
 
-        <div className="mt-6 flex flex-wrap gap-2">
-          {tabs.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setTab(item)}
-              className={`border-2 border-manga-black px-3 py-1.5 text-xs font-black uppercase ${
-                tab === item ? "bg-manga-black text-white" : "bg-white"
-              }`}
-            >
-              {item}
-            </button>
-          ))}
+        <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {tabs.map((item) => {
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`rounded-2xl border px-3 py-3 text-left transition ${
+                  active
+                    ? "border-[#e8a46a]/50 bg-[#1c2330] text-[#f4f1ea] shadow-[0_0_0_1px_rgb(232_164_106_/_0.25)]"
+                    : "border-white/10 bg-[#12161f] text-[#f4f1ea] hover:border-white/25"
+                }`}
+              >
+                <span className="block text-sm font-black">{item.label}</span>
+                <span className={`mt-1 block text-[11px] leading-snug ${active ? "text-[#e8a46a]/80" : "text-white/45"}`}>
+                  {item.blurb}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        <section className="mt-6 border-[3px] border-manga-black bg-white p-4 shadow-[6px_6px_0_#0c0c0d] sm:p-6">
+        <section className="mt-6 rounded-3xl border border-white/10 bg-[#10141c]/95 p-4 shadow-[0_24px_80px_rgb(0_0_0_/_0.35)] backdrop-blur-sm sm:p-6">
+          <div className="mb-5 border-b border-white/10 pb-4">
+            <p className="font-mono text-[10px] font-bold tracking-[0.14em] text-[#e8a46a] uppercase">
+              Now editing
+            </p>
+            <h2 className="mt-1 text-2xl font-black text-[#f4f1ea]">{activeTab.label}</h2>
+            <p className="mt-1 text-sm text-white/50">{activeTab.blurb}</p>
+          </div>
+
           {tab === "Profile" && <ProfileTab profile={content.profile} onChange={updateProfile} />}
           {tab === "About" && <AboutTab profile={content.profile} onChange={updateProfile} />}
           {tab === "Stats" && <StatsTab profile={content.profile} onChange={updateProfile} />}

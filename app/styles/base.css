@@ -6,6 +6,7 @@
   }
 
   html {
+    font-size: 106.25%; /* 17px base — slightly larger body type sitewide */
     scroll-behavior: auto;
   }
 

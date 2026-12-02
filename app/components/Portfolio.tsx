@@ -1,5 +1,6 @@
 import type { SiteContent } from "../data/portfolio";
 import { About } from "./About";
+import { BackToTop } from "./BackToTop";
 import { CursorRing } from "./effects/CursorRing";
 import { ScrollProgress } from "./effects/ScrollProgress";
 import { Footer } from "./Footer";
@@ -29,6 +30,7 @@ export function Portfolio({ content }: { content: SiteContent }) {
           <Work projects={content.projects} />
         </main>
         <Footer profile={content.profile} />
+        <BackToTop />
       </div>
     </SmoothScroll>
   );
