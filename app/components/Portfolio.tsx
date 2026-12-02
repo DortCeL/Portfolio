@@ -1,25 +1,35 @@
+import type { SiteContent } from "../data/portfolio";
 import { About } from "./About";
-import { CustomCursor } from "./CustomCursor";
-import { Experience } from "./Experience";
+import { CursorRing } from "./effects/CursorRing";
+import { ScrollProgress } from "./effects/ScrollProgress";
 import { Footer } from "./Footer";
 import { Hero } from "./Hero";
 import { Nav } from "./Nav";
+import { SmoothScroll } from "./SmoothScroll";
 import { Stacks } from "./Stacks";
 import { Work } from "./Work";
 
-export function Portfolio() {
+export function Portfolio({ content }: { content: SiteContent }) {
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-manga-black text-manga-paper selection:bg-manga-red selection:text-white">
-      <CustomCursor />
-      <Nav />
-      <main>
-        <Hero />
-        <Work />
-        <Experience />
-        <About />
-        <Stacks />
-      </main>
-      <Footer />
-    </div>
+    <SmoothScroll>
+      <div className="site">
+        <svg className="grain" aria-hidden="true">
+          <filter id="site-grain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#site-grain)" />
+        </svg>
+        <ScrollProgress />
+        <CursorRing />
+        <Nav email={content.profile.email} />
+        <main>
+          <Hero profile={content.profile} />
+          <About profile={content.profile} />
+          <Stacks skills={content.profile.skills} tools={content.profile.tools} />
+          <Work projects={content.projects} />
+        </main>
+        <Footer profile={content.profile} />
+      </div>
+    </SmoothScroll>
   );
 }

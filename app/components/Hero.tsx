@@ -1,165 +1,151 @@
-import {
-  useRef,
-  useState,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
-import { profile, stickers as stickerData } from "../data/portfolio";
+"use client";
 
-type StickerState = {
-  id: string;
-  label: string;
-  emoji: string;
-  rot: number;
-  x: number;
-  y: number;
-  color: string;
-};
+import { useEffect, useRef, type MouseEvent } from "react";
+import type { Profile } from "../data/types";
+import { FloatSpark, OrbitBuddy } from "./creatures/Cast";
+import { HangingPhoto } from "./effects/HangingPhoto";
+import { LightningField } from "./effects/LightningField";
 
-function DraggableStickers() {
-  const [items, setItems] = useState<StickerState[]>(() =>
-    stickerData.map((s) => ({ ...s })),
-  );
-  const [draggingId, setDraggingId] = useState<string | null>(null);
-  const dragRef = useRef<{
-    id: string;
-    startX: number;
-    startY: number;
-    origX: number;
-    origY: number;
-  } | null>(null);
-  const areaRef = useRef<HTMLDivElement>(null);
-
-  const onPointerDown = (e: ReactPointerEvent, id: string) => {
-    const item = items.find((s) => s.id === id);
-    if (!item || !areaRef.current) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setDraggingId(id);
-    dragRef.current = {
-      id,
-      startX: e.clientX,
-      startY: e.clientY,
-      origX: item.x,
-      origY: item.y,
-    };
-  };
-
-  const onPointerMove = (e: ReactPointerEvent) => {
-    const drag = dragRef.current;
-    const area = areaRef.current;
-    if (!drag || !area) return;
-    const rect = area.getBoundingClientRect();
-    const dx = ((e.clientX - drag.startX) / rect.width) * 100;
-    const dy = ((e.clientY - drag.startY) / rect.height) * 100;
-    setItems((prev) =>
-      prev.map((s) =>
-        s.id === drag.id
-          ? {
-              ...s,
-              x: Math.min(88, Math.max(2, drag.origX + dx)),
-              y: Math.min(85, Math.max(2, drag.origY + dy)),
-            }
-          : s,
-      ),
-    );
-  };
-
-  const onPointerUp = () => {
-    dragRef.current = null;
-    setDraggingId(null);
-  };
-
+function Rise({
+  text,
+  className,
+  delay = 0,
+}: {
+  text: string;
+  className?: string;
+  delay?: number;
+}) {
   return (
-    <div
-      ref={areaRef}
-      className="pointer-events-none absolute inset-0 z-20 hidden md:block"
-      aria-hidden
-    >
-      <p className="pointer-events-none absolute top-24 left-6 font-mono text-[10px] font-bold tracking-wider text-manga-orange">
-        // DRAG AND DROP STICKERS
-      </p>
-      {items.map((s, i) => (
-        <button
-          key={s.id}
-          type="button"
-          className={`sticker pointer-events-auto absolute ${
-            draggingId === s.id ? "is-dragging" : ""
-          }`}
-          style={{
-            left: `${s.x}%`,
-            top: `${s.y}%`,
-            ["--rot" as string]: `${s.rot}deg`,
-            ["--float-delay" as string]: `${i * 0.35}s`,
-            ["--float-dur" as string]: `${3.8 + (i % 3) * 0.55}s`,
-          }}
-          onPointerDown={(e) => onPointerDown(e, s.id)}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-        >
-          <span className="sticker-float" style={{ background: s.color }}>
-            <span aria-hidden>{s.emoji}</span>
-            {s.label}
-          </span>
-        </button>
-      ))}
-    </div>
+    <span className="rise">
+      <span className={`rise-in ${className ?? ""}`} style={{ animationDelay: `${delay}s` }}>
+        {text}
+      </span>
+    </span>
   );
 }
 
-export function Hero() {
+export function Hero({ profile }: { profile: Profile }) {
+  const heroRef = useRef<HTMLElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
+  const portraitRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const orbA = useRef<HTMLDivElement>(null);
+  const orbB = useRef<HTMLDivElement>(null);
+  const spotRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    const copy = copyRef.current;
+    const portrait = portraitRef.current;
+    if (!hero || !copy || !portrait) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = hero.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, -rect.top / (rect.height * 0.62)));
+      const fade = (1 - progress).toFixed(3);
+      copy.style.opacity = fade;
+      copy.style.transform = `translate3d(0, ${(-progress * 36).toFixed(1)}px, 0)`;
+      portrait.style.opacity = fade;
+      portrait.style.transform = `translate3d(0, ${(-progress * 18).toFixed(1)}px, 0)`;
+      const hint = hero.querySelector<HTMLElement>(".hero-scroll");
+      if (hint) hint.style.opacity = String(Math.max(0, 1 - progress * 2.4));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  const onMove = (event: MouseEvent<HTMLElement>) => {
+    const hero = heroRef.current;
+    if (!hero) return;
+    const rect = hero.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const px = x / rect.width - 0.5;
+    const py = y / rect.height - 0.5;
+    if (spotRef.current) spotRef.current.style.transform = `translate3d(${x - 220}px, ${y - 220}px, 0)`;
+    if (gridRef.current) gridRef.current.style.transform = `translate3d(${px * -28}px, ${py * -22}px, 0)`;
+    if (orbA.current) orbA.current.style.transform = `translate3d(${px * 46}px, ${py * 30}px, 0)`;
+    if (orbB.current) orbB.current.style.transform = `translate3d(${px * -36}px, ${py * 24}px, 0)`;
+  };
+
   return (
-    <section
-      id="welcome"
-      className="halftone-bg relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-manga-black px-4 py-28"
-    >
-      <div className="text-black">
-        <DraggableStickers />
-      </div>
+    <section id="welcome" ref={heroRef} className="hero" onMouseMove={onMove}>
+      <div ref={gridRef} className="hero-grid" aria-hidden />
+      <div ref={orbA} className="hero-orb hero-orb-a" aria-hidden />
+      <div ref={orbB} className="hero-orb hero-orb-b" aria-hidden />
+      <LightningField />
+      <div ref={spotRef} className="hero-spot" aria-hidden />
+      <div className="hero-scrim" aria-hidden />
 
-      <div className="hero-enter relative z-10 mx-auto flex max-w-4xl flex-col items-center text-center">
-        <p className="max-w-md font-mono text-[11px] font-bold tracking-[0.18em] text-manga-orange uppercase sm:text-xs">
-          {profile.tagline}
-        </p>
-
-        <h1 className="mt-8 text-[clamp(2.8rem,12vw,7.5rem)] leading-[0.9] font-black tracking-[-0.01em] text-white italic">
-          <span className="relative inline-block">
-            <span
-              className="absolute inset-0 translate-x-[5px] translate-y-[5px] text-manga-red select-none"
-              aria-hidden
-            >
-              HEY, I&apos;M{" "}
-              <span className="text-gray-600">
-                {profile.firstName.toUpperCase()}
-              </span>
-            </span>
-            <span className="relative">
-              HEY, I&apos;M{" "}
-              <span className="text-manga-red">
-                {profile.firstName.toUpperCase()}
-              </span>
-            </span>
-          </span>
-        </h1>
-
-        <div className="mt-6 border-2 border-white bg-manga-yellow px-4 py-2 shadow-[5px_5px_0_#e11d48]">
-          <p className="text-xs font-black tracking-[0.2em] text-manga-black uppercase sm:text-sm">
-            {profile.role}
+      <div className="hero-frame">
+        <div ref={copyRef} className="hero-copy">
+          <p className="status-pill">
+            <i className="status-dot" aria-hidden />
+            Open to internships · {profile.location}
           </p>
+          <h1 className="hero-title">
+            <Rise text={profile.firstName} className="hero-name" />
+            <Rise text={profile.lastName} className="hero-outline" delay={0.08} />
+          </h1>
+          <p className="hero-role">{profile.role}</p>
+          <p className="hero-sentence">
+            {profile.education.status} at {profile.education.schoolShort}. I build full-stack
+            products, and I&apos;m looking for an internship or a junior role.
+          </p>
+          <div className="hero-stats">
+            <p className="hero-stat">
+              <strong>{profile.education.cgpa}</strong>
+              <span>CGPA</span>
+            </p>
+            <p className="hero-stat">
+              <strong>{profile.leetcode.solved}</strong>
+              <span>LeetCode</span>
+            </p>
+            <p className="hero-stat">
+              <strong>{profile.education.schoolShort}</strong>
+              <span>{profile.education.status}</span>
+            </p>
+          </div>
+          <div className="hero-actions">
+            <a className="btn btn-solid" href="#projects">
+              See the work
+            </a>
+            <a className="btn btn-ghost" href={profile.resume} download>
+              Resume
+            </a>
+            <a className="btn btn-ghost" href={profile.github} target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+          </div>
         </div>
 
-        <p className="mt-8 font-mono text-[12px] tracking-wider text-white/50 uppercase">
-          // Based in {profile.location}
-          <span className="text-manga-yellow"> · Open to internships</span>
-        </p>
+        <div ref={portraitRef} className="hero-portrait">
+          <OrbitBuddy className="hero-buddy" />
+          <FloatSpark className="hero-spark hero-spark-a" delay={0.4} />
+          <FloatSpark className="hero-spark hero-spark-b" delay={1.6} />
+          <HangingPhoto
+            src={profile.photo || "/me.jpg"}
+            alt={profile.fullName}
+            name={profile.fullName}
+            nickname={profile.nickname}
+          />
+        </div>
       </div>
 
-      <div className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 text-center">
-        <p className="font-mono text-[10px] font-bold tracking-wider text-manga-orange">
-          // SCROLL DOWN
-        </p>
-        <span className="mt-1 block text-manga-orange" aria-hidden>
-          ↓
-        </span>
+      <div className="hero-scroll" aria-hidden>
+        <span>Scroll</span>
+        <i />
       </div>
     </section>
   );

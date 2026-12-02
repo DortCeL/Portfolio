@@ -1,119 +1,186 @@
-import { profile } from "../data/portfolio";
-import { Reveal } from "./Reveal";
+"use client";
 
-export function About() {
+import { ArrowUpRight } from "lucide-react";
+import { useEffect, useRef } from "react";
+import type { Profile } from "../data/types";
+import { FloatSpark, ScholarCritter } from "./creatures/Cast";
+
+function CountUp({ value, digits = 0 }: { value: number; digits?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const format = (next: number) => (digits ? next.toFixed(digits) : String(Math.round(next)));
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      element.textContent = format(value);
+      return;
+    }
+
+    let frame = 0;
+    let started = false;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting || started) return;
+        started = true;
+        const start = performance.now();
+        const tick = (now: number) => {
+          const progress = Math.min(1, (now - start) / 1100);
+          const eased = 1 - (1 - progress) ** 3;
+          element.textContent = format(value * eased);
+          if (progress < 1) frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+      },
+      { threshold: 0.45 },
+    );
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [digits, value]);
+
+  return <span ref={ref}>{digits ? value.toFixed(digits) : value}</span>;
+}
+
+function Meter({ value }: { value: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      element.classList.add("is-on");
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) element.classList.add("is-on");
+      },
+      { threshold: 0.45 },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section
-      id="about"
-      className="halftone-bg relative w-full scroll-mt-24 overflow-hidden border-b-[3px] border-manga-black bg-manga-paper px-4 py-20 sm:px-6 sm:py-28"
-    >
-      <div className="relative z-[2] mx-auto grid max-w-5xl gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
-        <Reveal variant="left">
-          <div className="relative mx-auto w-full max-w-xs lg:mx-0">
-            <p className="section-label mb-4">// This is me </p>
+    <div className="meter" aria-hidden>
+      <span ref={ref} style={{ ["--fill" as string]: `${Math.max(0, Math.min(100, value))}%` }} />
+    </div>
+  );
+}
 
-            <div className="relative">
-              <span className="absolute -top-3 left-3 z-10 border border-manga-black bg-manga-green px-2 py-1 font-mono text-[10px] font-bold tracking-wider text-white uppercase">
-                # ISMAIL
-              </span>
+export function About({ profile }: { profile: Profile }) {
+  const paragraphs = profile.bio.filter((paragraph) => paragraph.trim());
+  const { education, leetcode, tenure } = profile;
+  const cgpa = Number(education.cgpa);
+  const cgpaWidth = Number.isFinite(cgpa) ? (cgpa / 4) * 100 : 0;
 
-              <div className="polaroid rotate-[-2deg]">
-                <div className="aspect-[4/5] overflow-hidden border-2 border-manga-black bg-manga-charcoal">
-                  <img
-                    src="/me.jpg"
-                    alt={profile.fullName}
-                    className="h-full w-full object-cover object-[center_18%]"
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                      const fallback = e.currentTarget.nextElementSibling;
-                      if (fallback instanceof HTMLElement)
-                        fallback.hidden = false;
-                    }}
-                  />
-                  <div
-                    hidden
-                    className="flex h-full w-full flex-col items-center justify-center bg-manga-yellow p-4 text-center"
-                  >
-                    <span className="text-5xl font-black italic text-manga-black">
-                      {profile.firstName[0]}
-                      {profile.lastName[0]}
-                    </span>
-                    <span className="mt-2 font-mono text-[10px] font-bold tracking-wider uppercase">
-                      Photo pending
-                    </span>
-                  </div>
+  return (
+    <section id="about" className="band about-band">
+      <FloatSpark className="about-spark about-spark-a" delay={0.2} />
+      <FloatSpark className="about-spark about-spark-b" delay={1.1} />
+      <div className="band-inner">
+        <header className="section-head reveal-up about-head">
+          <div>
+            <p className="kicker">About</p>
+            <h2>A bit of context</h2>
+          </div>
+          <ScholarCritter className="about-mascot" />
+        </header>
+
+        <div className="about-merge">
+          <div className="bio reveal-up">
+            {paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+
+          <div className="about-side">
+            <p className="kicker">Working with me</p>
+            <ul className="trait-grid">
+              {profile.traits.map((trait) => (
+                <li key={trait.label} className="glass-card trait reveal-up">
+                  <h3>{trait.label}</h3>
+                  <p>{trait.note}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="about-record reveal-up">
+          <div className="about-record-head">
+            <p className="kicker">Track record</p>
+            <p className="muted record-lede">School, practice, and the years I&apos;ve spent actually building.</p>
+          </div>
+
+          <div className="record-strip">
+            <article className="glass-card record-card">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="kicker">University</p>
+                <span className="soft-tag soft-tag--green">{education.status}</span>
+              </div>
+              <p className="accent mt-3 font-mono text-[11px] tracking-[0.16em] uppercase">{education.schoolShort}</p>
+              <h3>{education.school}</h3>
+              <p className="muted mt-2 text-sm">{education.degree}</p>
+              <p className="muted mt-1 font-mono text-[11px] tracking-wide">{education.period}</p>
+              <div className="mt-5 flex items-end gap-3">
+                <p className="stat-xl">
+                  <CountUp value={Number.isFinite(cgpa) ? cgpa : 0} digits={2} />
+                </p>
+                <span className="muted mb-2 font-mono text-sm">/ 4.00</span>
+              </div>
+              <Meter value={cgpaWidth} />
+            </article>
+
+            <article className="glass-card record-card">
+              <div className="flex items-center justify-between gap-2">
+                <p className="kicker">LeetCode</p>
+                <a href={leetcode.url} target="_blank" rel="noreferrer" className="link-pill">
+                  {leetcode.handle || "Profile"}
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
+              <div className="mt-5 flex items-end gap-3">
+                <p className="stat-xl">
+                  <CountUp value={leetcode.solved} />
+                </p>
+                <span className="muted mb-2 font-mono text-xs tracking-[0.14em] uppercase">solved</span>
+              </div>
+              <div className="diff-grid">
+                <div className="diff diff-easy">
+                  <strong>
+                    <CountUp value={leetcode.easy} />
+                  </strong>
+                  <span>Easy</span>
+                </div>
+                <div className="diff diff-med">
+                  <strong>
+                    <CountUp value={leetcode.medium} />
+                  </strong>
+                  <span>Medium</span>
+                </div>
+                <div className="diff diff-hard">
+                  <strong>
+                    <CountUp value={leetcode.hard} />
+                  </strong>
+                  <span>Hard</span>
                 </div>
               </div>
-
-              <span className="absolute -right-2 top-1/3 rotate-6 border-2 border-manga-black text-black bg-white px-2 py-1 font-mono text-[10px] font-bold shadow-[3px_3px_0_#e11d48]">
-                ALIF ⚡
-              </span>
-            </div>
+            </article>
           </div>
-        </Reveal>
 
-        <div>
-          <Reveal variant="right">
-            <h2 className="comic-title text-4xl text-manga-black sm:text-6xl">
-              Origin Story
-            </h2>
-            <p className="mt-3 font-mono text-xs font-bold tracking-wider text-manga-orange uppercase">
-              // A bit about me
-            </p>
-          </Reveal>
-
-          <Reveal variant="up" delay={120}>
-            <div className="mt-8 space-y-4 text-base leading-relaxed text-manga-black/80 sm:text-lg">
-              <p>Hey, I&apos;m Ismail Hossain AliF. I live in Mirpur, Dhaka.</p>
-              <p>
-                I genuinely just like building things. Doesn&apos;t really
-                matter what- a script, a small app, whatever. Lately i&apos;ve
-                been working on my thesis: stance detection on Bangla social
-                media text using transformer models. Basically trying to get a
-                model to understand what people actually mean when they&apos;re
-                going back and forth in the comments. But I&apos;m also working
-                on a few side projects that are fun.
-              </p>
-              <p>
-                I&apos;m still early in this journey and learning fast, and
-                I&apos;m currently looking for internships or a junior software
-                engineer role : somewhere I can keep building and actually grow.
-              </p>
-
-              <p>Fluent in English and Bangla, and I can speak Hindi too.</p>
-            </div>
-          </Reveal>
-
-          <div className="mt-10">
-            <Reveal variant="up" delay={80}>
-              <p className="section-label">// Working with me</p>
-            </Reveal>
-            <ul className="mt-4 grid gap-4 sm:grid-cols-3">
-              {profile.traits.map((trait, i) => {
-                const shadow =
-                  i === 1
-                    ? "shadow-[4px_4px_0_#e11d48]"
-                    : i === 2
-                      ? "shadow-[4px_4px_0_#16a34a]"
-                      : "shadow-[4px_4px_0_#0c0c0d]";
-                return (
-                  <Reveal
-                    key={trait.label}
-                    as="li"
-                    variant="pop"
-                    delay={140 + i * 90}
-                    className={`border-2 border-manga-black bg-white p-4 ${shadow}`}
-                  >
-                    <p className="font-mono text-[11px] font-black tracking-wide text-manga-black uppercase">
-                      {trait.label}
-                    </p>
-                    <p className="mt-2 font-mono text-[10px] leading-relaxed tracking-wide text-manga-black/60">
-                      {trait.note}
-                    </p>
-                  </Reveal>
-                );
-              })}
-            </ul>
+          <div className="tenure-grid">
+            {tenure.map((item) => (
+              <article key={item.label} className="glass-card reveal-up">
+                <p className="stat-xl">{item.years}</p>
+                <p className="muted mt-2 font-mono text-[11px] tracking-[0.14em] uppercase">{item.label}</p>
+              </article>
+            ))}
           </div>
         </div>
       </div>

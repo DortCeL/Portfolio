@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ismail Hossain — Resume</title>
+    <style>
+      :root {
+        --ink: #1a1d23;
+        --muted: #4b5563;
+        --rule: #c5cad3;
+        --accent: #1e3a5f;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        background: #e8eaee;
+        color: var(--ink);
+        font-family: "Calibri", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        font-size: 10.5pt;
+        line-height: 1.38;
+      }
+
+      .sheet {
+        width: 210mm;
+        min-height: 297mm;
+        margin: 24px auto;
+        padding: 14mm 16mm 12mm;
+        background: #fff;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+      }
+
+      header {
+        text-align: center;
+        padding-bottom: 10px;
+        border-bottom: 1.5px solid var(--accent);
+      }
+
+      h1 {
+        font-size: 22pt;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: var(--accent);
+        line-height: 1.1;
+        text-transform: uppercase;
+      }
+
+      .role {
+        margin-top: 3px;
+        font-size: 11pt;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .contact {
+        margin-top: 6px;
+        font-size: 9.5pt;
+        color: var(--muted);
+      }
+
+      .contact a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      h2 {
+        margin: 10px 0 5px;
+        font-size: 10.5pt;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+        border-bottom: 1px solid var(--rule);
+        padding-bottom: 2px;
+      }
+
+      .summary {
+        color: var(--ink);
+      }
+
+      .edu-head,
+      .proj-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+      }
+
+      .edu-head strong,
+      .proj-head strong {
+        font-size: 11pt;
+      }
+
+      .when {
+        font-size: 9.5pt;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .sub {
+        color: var(--muted);
+        font-size: 9.5pt;
+        margin-top: 1px;
+      }
+
+      .sub a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      ul {
+        margin: 3px 0 0 16px;
+      }
+
+      li {
+        margin-bottom: 2px;
+      }
+
+      .project + .project {
+        margin-top: 6px;
+      }
+
+      .skills {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .skills td {
+        vertical-align: top;
+        padding: 1px 0;
+      }
+
+      .skills td:first-child {
+        width: 78px;
+        font-weight: 700;
+        color: var(--accent);
+        padding-right: 10px;
+        white-space: nowrap;
+      }
+
+      .print-bar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px;
+        background: #1a1d23;
+        color: #fff;
+        font-size: 13px;
+      }
+
+      .print-bar button,
+      .print-bar a {
+        appearance: none;
+        border: 0;
+        background: #fff;
+        color: #1a1d23;
+        padding: 6px 12px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      @media print {
+        html,
+        body {
+          background: #fff;
+        }
+
+        .print-bar {
+          display: none;
+        }
+
+        .sheet {
+          width: auto;
+          min-height: 0;
+          margin: 0;
+          padding: 0;
+          box-shadow: none;
+        }
+
+        @page {
+          size: A4;
+          margin: 12mm 14mm 12mm;
+        }
+
+        a {
+          color: inherit;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="print-bar">
+      <button type="button" onclick="window.print()">Print / Save as PDF</button>
+      <a href="/Ismail_Hossain_Resume.pdf" download>Download PDF</a>
+    </div>
+
+    <main class="sheet">
+      <header>
+        <h1>Ismail Hossain</h1>
+        <p class="role">Software Engineering Intern</p>
+        <p class="contact">
+          Mirpur, Dhaka, Bangladesh ·
+          <a href="mailto:exh.alif.47@gmail.com">exh.alif.47@gmail.com</a> ·
+          <a href="https://github.com/DortCeL/">github.com/DortCeL</a> ·
+          <a href="https://www.linkedin.com/in/aleph09/">linkedin.com/in/aleph09</a>
+        </p>
+      </header>
+
+      <h2>Summary</h2>
+      <p class="summary">
+        Final-year CSE student at AUST (CGPA 3.52) seeking a software engineering
+        internship. I ship full-stack web apps with React, Node.js, Laravel, and
+        TypeScript, plus an offline Electron POS built with a team of 5 for a German
+        client. Undergraduate thesis: stance detection on Bangla social-media text
+        with transformer models. Fluent in English and Bangla.
+      </p>
+
+      <h2>Education</h2>
+      <div class="edu-head">
+        <strong>Ahsanullah University of Science &amp; Technology (AUST)</strong>
+        <span class="when">2022 – Present</span>
+      </div>
+      <p class="sub">
+        B.Sc. in Computer Science &amp; Engineering · CGPA 3.52 / 4.00 · Final semester
+      </p>
+      <p class="sub">
+        Thesis: Stance detection on Bangla social-media text using transformer models
+      </p>
+
+      <h2>Technical Skills</h2>
+      <table class="skills">
+        <tr>
+          <td>Languages</td>
+          <td>TypeScript, JavaScript, Python, PHP, C++, SQL, C#</td>
+        </tr>
+        <tr>
+          <td>Frontend</td>
+          <td>React, Next.js, Tailwind CSS, Inertia.js</td>
+        </tr>
+        <tr>
+          <td>Backend</td>
+          <td>Node.js, Express, Laravel, REST APIs, JWT, Socket.io</td>
+        </tr>
+        <tr>
+          <td>Databases</td>
+          <td>MongoDB, PostgreSQL, Prisma, SQLite</td>
+        </tr>
+        <tr>
+          <td>Tools</td>
+          <td>Electron, Git, Docker, Postman, Figma, Vercel</td>
+        </tr>
+      </table>
+
+      <h2>Projects</h2>
+
+      <article class="project">
+        <div class="proj-head">
+          <strong>Gamebook</strong>
+          <span class="when">MERN · TypeScript</span>
+        </div>
+        <p class="sub">
+          Full-stack social network for gamers ·
+          <a href="https://github.com/DortCeL/Gamebook">GitHub</a> ·
+          <a href="https://gamebook-alif.vercel.app">Live</a>
+        </p>
+        <ul>
+          <li>
+            Built auth (JWT + bcrypt), a paginated feed with public/friends-only
+            visibility, nested comments, profiles, and friend-request flows.
+          </li>
+          <li>
+            Added real-time 1:1 chat with Socket.io (JWT handshake, shared rooms,
+            REST history plus live delivery on the same server).
+          </li>
+        </ul>
+      </article>
+
+      <article class="project">
+        <div class="proj-head">
+          <strong>KI POS</strong>
+          <span class="when">Electron · React · SQLite</span>
+        </div>
+        <p class="sub">
+          Offline-first desktop POS for a German client (team of 5) ·
+          <a href="https://github.com/arnob-bro/ki-pos-software">GitHub</a>
+        </p>
+        <ul>
+          <li>
+            Built an Electron POS that works without internet, so a shop can keep
+            selling on a local install instead of a cloud dashboard.
+          </li>
+          <li>
+            Used better-sqlite3 over Node IPC (not a remote API) so it still runs on
+            cheap hardware — dual-core, about 1GB RAM.
+          </li>
+        </ul>
+      </article>
+
+      <article class="project">
+        <div class="proj-head">
+          <strong>TripSplit</strong>
+          <span class="when">Laravel · React · TypeScript</span>
+        </div>
+        <p class="sub">
+          Group trip expense splitter (BDT) ·
+          <a href="https://github.com/DortCeL/TripSplit_LaravelReact">GitHub</a> ·
+          <a href="https://tripsplit-y7x6.onrender.com/">Live</a>
+        </p>
+        <ul>
+          <li>
+            Shipped trips, email invites, owner/admin/member roles, expenses,
+            settlements, and a who-owes-whom balance matrix.
+          </li>
+          <li>
+            Wrote integer-taka split logic (floor + remainder) so shares always sum
+            to the item total; covered membership and settlement rules with Pest tests.
+          </li>
+        </ul>
+      </article>
+
+      <article class="project">
+        <div class="proj-head">
+          <strong>Sketchy</strong>
+          <span class="when">Next.js · Gemini</span>
+        </div>
+        <p class="sub">
+          AI job-posting risk checker ·
+          <a href="https://github.com/DortCeL/sketchy">GitHub</a> ·
+          <a href="https://sketchy-job.vercel.app/">Live</a>
+        </p>
+        <ul>
+          <li>
+            Paste a job description and Gemini returns a sketchy-or-not verdict,
+            confidence, a short summary, and red flags before you apply.
+          </li>
+        </ul>
+      </article>
+
+      <article class="project">
+        <div class="proj-head">
+          <strong>ATH Printing</strong>
+          <span class="when">React · Tailwind · Vite</span>
+        </div>
+        <p class="sub">
+          Client site for a Dhaka CAD printing &amp; training business ·
+          <a href="https://github.com/DortCeL/ATH_Printing">GitHub</a> ·
+          <a href="https://ath-printing.vercel.app">Live</a>
+        </p>
+        <ul>
+          <li>
+            Delivered a live marketing site covering services, location, and company
+            background for a real local client.
+          </li>
+        </ul>
+      </article>
+
+      <article class="project">
+        <div class="proj-head">
+          <strong>DriveBackup</strong>
+          <span class="when">Python · Google Drive API</span>
+        </div>
+        <p class="sub">
+          Console tool that zips selected folders and uploads them to the user’s own
+          Google Drive.
+          <a href="https://github.com/DortCeL/DriveBackup">GitHub</a>
+        </p>
+      </article>
+
+      <h2>Languages</h2>
+      <p>English (fluent) · Bangla (native) · Hindi (conversational)</p>
+    </main>
+  </body>
+</html>

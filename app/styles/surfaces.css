@@ -1,0 +1,85 @@
+@layer utilities {
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  .graph-grid {
+    position: relative;
+  }
+
+  .graph-grid::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image:
+      linear-gradient(90deg, rgb(12, 12, 13) 1px, transparent 1px),
+      linear-gradient(rgb(12, 12, 13) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .halftone-bg {
+    position: relative;
+  }
+
+  .halftone-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.04;
+    background-image: radial-gradient(rgb(12, 12, 13) 1.5px, transparent 1.5px);
+    background-size: 12px 12px;
+  }
+
+  .halftone-panel {
+    background-image: radial-gradient(rgba(12, 12, 13, 0.22) 1.2px, transparent 1.2px);
+    background-size: 10px 10px;
+  }
+
+  .ink-shadow {
+    box-shadow: 6px 6px 0px #0c0c0d;
+  }
+
+  .ink-shadow-sm {
+    box-shadow: 3px 3px 0px #0c0c0d;
+  }
+
+  .ink-shadow-lg {
+    box-shadow: 8px 8px 0px #0c0c0d;
+  }
+
+  .comic-title {
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    text-shadow: 4px 4px 0 var(--color-manga-red);
+  }
+
+  .comic-title-yellow {
+    text-shadow: 4px 4px 0 var(--color-manga-yellow);
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-manga-orange);
+  }
+
+  .section-label-on-dark {
+    color: var(--color-manga-yellow);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hover-jitter:hover {
+      animation: glitch-jitter 0.15s linear infinite;
+    }
+  }
+}
