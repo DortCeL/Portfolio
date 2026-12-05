@@ -1975,6 +1975,21 @@ html[data-theme="light"] .shot-btn:hover {
   to { transform: translateY(7%); }
 }
 
+/* While a touch jump is in flight, drop the blurred glows and image drift.
+   Leaving the entrance fades alone avoids a full-page restyle at the start. */
+html.is-rail-jump .shot-parallax {
+  animation: none;
+}
+
+html.is-rail-jump .shot-glow {
+  filter: none;
+}
+
+html.is-rail-jump .project-rail-fill,
+html.is-rail-jump .project-rail-mark {
+  transition: none;
+}
+
 @media (min-width: 980px) {
   .project-row {
     grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);

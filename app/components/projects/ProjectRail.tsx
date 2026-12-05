@@ -19,6 +19,25 @@ function navLine() {
   return nav.getBoundingClientRect().bottom;
 }
 
+function easeInOutSine(t: number) {
+  return -(Math.cos(Math.PI * t) - 1) / 2;
+}
+
+function layoutTop(node: HTMLElement) {
+  const top = node.getBoundingClientRect().top;
+  const raw = getComputedStyle(node).transform;
+  if (!raw || raw === "none") return top;
+  const match = raw.match(/matrix(?:3d)?\(([^)]+)\)/);
+  if (!match) return top;
+  const parts = match[1].split(",").map((value) => Number.parseFloat(value));
+  const ty = parts.length === 16 ? parts[13] : parts[5];
+  return Number.isFinite(ty) ? top - ty : top;
+}
+
+function mobileJump() {
+  return window.matchMedia("(max-width: 960px), (hover: none) and (pointer: coarse)").matches;
+}
+
 export function ProjectRail({ projects }: { projects: RailProject[] }) {
   const lenis = useLenis();
   const railRef = useRef<HTMLElement>(null);
@@ -26,6 +45,9 @@ export function ProjectRail({ projects }: { projects: RailProject[] }) {
   const updateRef = useRef<() => void>(() => {});
   const [active, setActive] = useState(0);
   const [stick, setStick] = useState<number | null>(null);
+  const jumpingRef = useRef(0);
+  const jumpFrameRef = useRef(0);
+  const unhookGestureRef = useRef<(() => void) | null>(null);
   projectsRef.current = projects;
 
   useLenis(() => {
@@ -35,6 +57,7 @@ export function ProjectRail({ projects }: { projects: RailProject[] }) {
   useEffect(() => {
     let frame = 0;
     const update = () => {
+      if (jumpingRef.current) return;
       const rail = railRef.current;
       if (rail) {
         const centered = Math.max(0, (window.innerHeight - rail.offsetHeight) / 2);
@@ -68,24 +91,90 @@ export function ProjectRail({ projects }: { projects: RailProject[] }) {
       window.removeEventListener("scroll", requestUpdate);
       window.removeEventListener("resize", requestUpdate);
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(jumpFrameRef.current);
+      unhookGestureRef.current?.();
+      unhookGestureRef.current = null;
+      if (jumpingRef.current) {
+        jumpingRef.current = 0;
+        document.documentElement.classList.remove("is-rail-jump");
+      }
     };
   }, []);
+
+  const stopJump = () => {
+    jumpingRef.current = 0;
+    cancelAnimationFrame(jumpFrameRef.current);
+    unhookGestureRef.current?.();
+    unhookGestureRef.current = null;
+    document.documentElement.classList.remove("is-rail-jump");
+  };
+
+  const finishJump = (id: number) => {
+    if (jumpingRef.current !== id) return;
+    stopJump();
+    updateRef.current();
+  };
 
   const jumpTo = (project: RailProject, index: number) => {
     const node = document.getElementById(projectNodeId(project.id));
     if (!node) return;
     setActive(index);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (lenis) {
-      const margin = Number.parseFloat(getComputedStyle(node).scrollMarginTop) || 0;
-      lenis.scrollTo(node, {
-        offset: margin - navLine(),
-        duration: reduced ? 0 : 1.05,
-        force: true,
-      });
+    const line = navLine();
+
+    if (!mobileJump() || reduced) {
+      stopJump();
+      if (lenis) {
+        const margin = Number.parseFloat(getComputedStyle(node).scrollMarginTop) || 0;
+        lenis.scrollTo(node, {
+          offset: margin - line,
+          duration: reduced ? 0 : 1.05,
+          force: true,
+        });
+        return;
+      }
+      node.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
       return;
     }
-    node.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+
+    stopJump();
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const target = Math.min(maxScroll, Math.max(0, window.scrollY + layoutTop(node) - line));
+    const start = window.scrollY;
+    const distance = target - start;
+    if (Math.abs(distance) < 2) return;
+
+    const id = 1;
+    jumpingRef.current = id;
+    document.documentElement.classList.add("is-rail-jump");
+    const duration = Math.min(1900, Math.max(520, Math.abs(distance) / 1.8));
+    // Pin the position first so a leftover touch fling does not fight the jump.
+    window.scrollTo(0, start);
+    const started = performance.now();
+
+    const release = () => finishJump(id);
+    const detach = () => {
+      window.removeEventListener("pointerdown", release);
+      window.removeEventListener("wheel", release);
+    };
+    unhookGestureRef.current = detach;
+    window.addEventListener("pointerdown", release, { passive: true });
+    window.addEventListener("wheel", release, { passive: true });
+
+    const step = (now: number) => {
+      if (jumpingRef.current !== id) return;
+      const progress = Math.min(1, Math.max(0, (now - started) / duration));
+      window.scrollTo(0, start + distance * easeInOutSine(progress));
+      if (progress < 1) {
+        jumpFrameRef.current = requestAnimationFrame(step);
+        return;
+      }
+      window.scrollTo(0, target);
+      lenis?.scrollTo(target, { immediate: true, force: true });
+      finishJump(id);
+    };
+
+    jumpFrameRef.current = requestAnimationFrame(step);
   };
 
   if (projects.length === 0) return null;
