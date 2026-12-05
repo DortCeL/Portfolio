@@ -40,12 +40,13 @@ export function Hero({ profile }: { profile: Profile }) {
     if (!hero || !copy || !portrait) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    const mobile = window.matchMedia("(max-width: 960px)");
     let frame = 0;
     const update = () => {
       frame = 0;
       const rect = hero.getBoundingClientRect();
       const progress = Math.min(1, Math.max(0, -rect.top / (rect.height * 0.62)));
-      const fade = (1 - progress).toFixed(3);
+      const fade = mobile.matches ? "1" : (1 - progress).toFixed(3);
       copy.style.opacity = fade;
       copy.style.transform = `translate3d(0, ${(-progress * 36).toFixed(1)}px, 0)`;
       portrait.style.opacity = fade;
@@ -59,8 +60,10 @@ export function Hero({ profile }: { profile: Profile }) {
 
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
+    mobile.addEventListener("change", update);
     return () => {
       window.removeEventListener("scroll", onScroll);
+      mobile.removeEventListener("change", update);
       cancelAnimationFrame(frame);
     };
   }, []);
@@ -104,7 +107,7 @@ export function Hero({ profile }: { profile: Profile }) {
           </h1>
           <p className="hero-role">{profile.role}</p>
           <div className="hero-actions">
-            <a className="btn btn-solid btn-cv" href={profile.resume} download="Ismail_Hossain_Resume.pdf">
+            <a className="btn btn-solid btn-cv" href={profile.resume} download="CV - Ismail Hossain.pdf">
               Download CV
             </a>
             <a className="btn btn-ghost" href={profile.github} target="_blank" rel="noreferrer">

@@ -45,7 +45,7 @@ export function Footer({ profile }: { profile: Profile }) {
                   href={link.href}
                   className="footer-link"
                   {...(link.download
-                    ? { download: "Ismail_Hossain_Resume.pdf" }
+                    ? { download: "CV - Ismail Hossain.pdf" }
                     : { target: "_blank", rel: "noreferrer" })}
                 >
                   {link.label}

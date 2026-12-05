@@ -67,7 +67,8 @@ export function About({ profile }: { profile: Profile }) {
                     <h3 className="edu-school">{stop.school}</h3>
                     {stop.focus ? <p className="edu-focus">{stop.focus}</p> : null}
                     <p className="edu-score">
-                      {stop.resultLabel} {stop.result}
+                      <span className="edu-score-label">{stop.resultLabel}</span>
+                      <strong className="edu-score-value">{stop.result}</strong>
                     </p>
                   </div>
                 </li>

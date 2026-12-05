@@ -1,7 +1,19 @@
 "use client";
 
+import { useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { getStackIcon } from "./stackIcons";
+
+function textWidth(label: HTMLElement) {
+  const probe = document.createElement("span");
+  const style = getComputedStyle(label);
+  probe.textContent = label.textContent;
+  probe.style.cssText = `position:fixed;left:-9999px;top:0;white-space:nowrap;visibility:hidden;font:${style.font};letter-spacing:${style.letterSpacing};`;
+  document.body.appendChild(probe);
+  const width = probe.getBoundingClientRect().width;
+  probe.remove();
+  return width;
+}
 
 function StackCard({
   label,
@@ -13,12 +25,44 @@ function StackCard({
   tone?: "skill" | "tool";
 }) {
   const reduce = useReducedMotion();
+  const cardRef = useRef<HTMLLIElement>(null);
+  const [wide, setWide] = useState(false);
   const icon = getStackIcon(label);
   const Icon = icon?.Icon;
 
+  useLayoutEffect(() => {
+    const card = cardRef.current;
+    const name = card?.querySelector(".stack-card-label");
+    if (!card || !(name instanceof HTMLElement)) return;
+
+    const measure = () => {
+      const mobile = window.matchMedia("(max-width: 720px)").matches;
+      if (!mobile) {
+        setWide(false);
+        return;
+      }
+      const grid = card.parentElement;
+      if (!grid) return;
+      const gridStyle = getComputedStyle(grid);
+      const gap = Number.parseFloat(gridStyle.columnGap) || 0;
+      const cols = gridStyle.gridTemplateColumns.split(" ").filter(Boolean).length || 1;
+      const column = (grid.clientWidth - gap * (cols - 1)) / cols;
+      const cardStyle = getComputedStyle(card);
+      const pad = (Number.parseFloat(cardStyle.paddingLeft) || 0) + (Number.parseFloat(cardStyle.paddingRight) || 0);
+      const room = column - pad;
+      setWide(textWidth(name) > room);
+    };
+
+    measure();
+    document.fonts?.ready.then(measure).catch(() => {});
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [label]);
+
   return (
     <motion.li
-      className={`stack-card stack-card--${tone}`}
+      ref={cardRef}
+      className={`stack-card stack-card--${tone}${wide ? " stack-card--wide" : ""}`}
       style={{ ["--i" as string]: index, ["--icon" as string]: icon?.color ?? "currentColor" }}
       initial={reduce ? false : { opacity: 0, y: 22, scale: 0.96 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
