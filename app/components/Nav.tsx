@@ -1,22 +1,26 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { useLenis } from "lenis/react";
+import { FolderKanban, House, Layers, UserRound, type LucideIcon } from "lucide-react";
 import { useEffect, useState, type MouseEvent } from "react";
 import { HelloDialog } from "./HelloDialog";
 import { ThemeToggle } from "./ThemeToggle";
 
-const navLinks = [
-  { href: "#welcome", label: "Welcome", section: "welcome" },
-  { href: "#about", label: "About", section: "about" },
-  { href: "#stacks", label: "Stack", section: "stacks" },
-  { href: "#projects", label: "Projects", section: "projects" },
-] as const;
+const navLinks: readonly {
+  href: string;
+  label: string;
+  section: string;
+  icon: LucideIcon;
+}[] = [
+  { href: "#welcome", label: "Welcome", section: "welcome", icon: House },
+  { href: "#about", label: "About", section: "about", icon: UserRound },
+  { href: "#stacks", label: "Stack", section: "stacks", icon: Layers },
+  { href: "#projects", label: "Projects", section: "projects", icon: FolderKanban },
+];
 
 export function Nav({ email }: { email: string }) {
   const lenis = useLenis();
   const [activeSection, setActiveSection] = useState("welcome");
-  const [menuOpen, setMenuOpen] = useState(false);
   const [helloOpen, setHelloOpen] = useState(false);
 
   useEffect(() => {
@@ -43,18 +47,8 @@ export function Nav({ email }: { email: string }) {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
-
   const goToSection = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
     event.preventDefault();
-    setMenuOpen(false);
     const section = document.querySelector(href);
     if (!(section instanceof HTMLElement)) return;
     if (lenis) {
@@ -78,6 +72,7 @@ export function Nav({ email }: { email: string }) {
               aria-current={active ? "page" : undefined}
               onClick={(event) => goToSection(event, link.href)}
             >
+              <link.icon className="nav-link-icon" aria-hidden strokeWidth={2} />
               {link.label}
             </a>
           );
@@ -86,58 +81,25 @@ export function Nav({ email }: { email: string }) {
 
       <div className="nav-tools">
         <ThemeToggle />
-        <div className="nav-cta-wrap">
         <button
           type="button"
           data-hello-trigger
           className="nav-cta"
+          aria-label="Say hello"
           aria-expanded={helloOpen}
           aria-haspopup="dialog"
-          onClick={() => {
-            setMenuOpen(false);
-            setHelloOpen((open) => !open);
-          }}
+          onClick={() => setHelloOpen((open) => !open)}
         >
-          Say hello
+          <span className="nav-cta-shine" aria-hidden="true" />
+          <svg className="nav-cta-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.5" y="5.5" width="17" height="13" rx="2.4" />
+            <path d="M4.2 7.4 12 12.6l7.8-5.2" />
+          </svg>
+          <span className="nav-cta-label" aria-hidden="true">
+            Say hello
+          </span>
         </button>
       </div>
-
-      <button
-        type="button"
-        className="nav-burger"
-        aria-expanded={menuOpen}
-        aria-label={menuOpen ? "Close menu" : "Open menu"}
-        onClick={() => {
-          setHelloOpen(false);
-          setMenuOpen((open) => !open);
-        }}
-      >
-        {menuOpen ? "Close" : "Menu"}
-      </button>
-      </div>
-
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            className="nav-sheet"
-            initial={{ opacity: 0, y: -8, x: "-50%" }}
-            animate={{ opacity: 1, y: 0, x: "-50%" }}
-            exit={{ opacity: 0, y: -8, x: "-50%" }}
-            transition={{ duration: 0.22 }}
-          >
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                data-active={activeSection === link.section}
-                onClick={(event) => goToSection(event, link.href)}
-              >
-                {link.label}
-              </a>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {helloOpen && <HelloDialog open ownerEmail={email} onClose={() => setHelloOpen(false)} />}
     </header>

@@ -42,6 +42,10 @@ export function About({ profile }: { profile: Profile }) {
       <div className="band-inner">
         <header className="section-head reveal-up about-head">
           <div>
+            <p className="status-pill">
+              <i className="status-dot" aria-hidden />
+              {profile.location}
+            </p>
             <h2>About me</h2>
           </div>
         </header>

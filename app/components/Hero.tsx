@@ -92,21 +92,20 @@ export function Hero({ profile }: { profile: Profile }) {
 
       <div className="hero-frame">
         <div ref={copyRef} className="hero-copy">
-          <p className="status-pill">
-            <i className="status-dot" aria-hidden />
-            {profile.location}
-          </p>
+          <p className="hero-welcome">Welcome to the portfolio of</p>
           <h1 className="hero-title">
-            <Rise text={profile.firstName} className="hero-name" />
-            <Rise text={profile.lastName} className="hero-outline" delay={0.08} />
+            <span className="hero-name-desktop">
+              <Rise text={profile.firstName} className="hero-name" />
+              <Rise text={profile.lastName} className="hero-outline" delay={0.08} />
+            </span>
+            <span className="hero-name-mobile">
+              <Rise text={`${profile.firstName} ${profile.lastName}`} className="hero-name" />
+            </span>
           </h1>
           <p className="hero-role">{profile.role}</p>
           <div className="hero-actions">
             <a className="btn btn-solid btn-cv" href={profile.resume} download="Ismail_Hossain_Resume.pdf">
               Download CV
-            </a>
-            <a className="btn btn-ghost" href="#projects">
-              See the work
             </a>
             <a className="btn btn-ghost" href={profile.github} target="_blank" rel="noreferrer">
               GitHub

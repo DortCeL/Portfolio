@@ -34,7 +34,11 @@ export function ProjectDetail({ project, index }: { project: Project; index: num
   };
 
   return (
-    <article className={`project-row reveal-up${index % 2 ? " is-flip" : ""}`} style={{ ["--accent" as string]: project.accent }}>
+    <article
+      id={`project-${project.id}`}
+      className={`project-row reveal-up${index % 2 ? " is-flip" : ""}`}
+      style={{ ["--accent" as string]: project.accent }}
+    >
       <div className="project-visual">
         <div ref={tiltRef} className="shot-tilt" onMouseMove={tilt} onMouseLeave={resetTilt}>
           <div className="shot">

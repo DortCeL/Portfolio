@@ -1,9 +1,6 @@
 import { Portfolio } from "./components/Portfolio";
-import { loadSiteContent } from "../lib/content";
+import { defaultContent } from "./data/portfolio";
 
-export const dynamic = "force-dynamic";
-
-export default async function Home() {
-  const content = await loadSiteContent();
-  return <Portfolio content={content} />;
+export default function Home() {
+  return <Portfolio content={defaultContent} />;
 }

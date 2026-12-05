@@ -1,5 +1,6 @@
 import type { Project } from "../data/types";
 import { ProjectDetail } from "./projects/ProjectDetail";
+import { ProjectRail } from "./projects/ProjectRail";
 
 export function Work({ projects }: { projects: Project[] }) {
   return (
@@ -14,10 +15,19 @@ export function Work({ projects }: { projects: Project[] }) {
           </div>
         </header>
 
-        <div className="project-list">
-          {projects.map((project, index) => (
-            <ProjectDetail key={project.id} project={project} index={index} />
-          ))}
+        <div className="project-stage">
+          <ProjectRail
+            projects={projects.map((project) => ({
+              id: project.id,
+              title: project.title,
+              accent: project.accent,
+            }))}
+          />
+          <div className="project-list">
+            {projects.map((project, index) => (
+              <ProjectDetail key={project.id} project={project} index={index} />
+            ))}
+          </div>
         </div>
       </div>
     </section>
