@@ -34,6 +34,7 @@ export function CursorRing() {
     let frame = 0;
 
     const remember = (event: MouseEvent) => {
+      if (!frame) frame = requestAnimationFrame(loop);
       x = event.clientX;
       y = event.clientY;
       if (!seen) {
@@ -54,12 +55,11 @@ export function CursorRing() {
       cx += (x - cx) * 0.18;
       cy += (y - cy) * 0.18;
       ring.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-      frame = requestAnimationFrame(loop);
+      frame = Math.abs(x - cx) + Math.abs(y - cy) > 0.1 ? requestAnimationFrame(loop) : 0;
     };
 
     window.addEventListener("mousemove", remember, { passive: true });
     window.addEventListener("mouseover", hover, { passive: true });
-    frame = requestAnimationFrame(loop);
 
     return () => {
       window.removeEventListener("mousemove", remember);

@@ -1,7 +1,6 @@
 "use client";
 
-import { useLenis } from "lenis/react";
-import { FolderKanban, House, Layers, UserRound, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, FolderKanban, House, Layers, Mail, UserRound, type LucideIcon } from "lucide-react";
 import { useEffect, useState, type MouseEvent } from "react";
 import { HelloDialog } from "./HelloDialog";
 import { ThemeToggle } from "./ThemeToggle";
@@ -12,47 +11,60 @@ const navLinks: readonly {
   section: string;
   icon: LucideIcon;
 }[] = [
-  { href: "#welcome", label: "Welcome", section: "welcome", icon: House },
+  { href: "#welcome", label: "Home", section: "welcome", icon: House },
   { href: "#about", label: "About", section: "about", icon: UserRound },
   { href: "#stacks", label: "Stack", section: "stacks", icon: Layers },
   { href: "#projects", label: "Projects", section: "projects", icon: FolderKanban },
 ];
 
 export function Nav({ email }: { email: string }) {
-  const lenis = useLenis();
   const [activeSection, setActiveSection] = useState("welcome");
   const [helloOpen, setHelloOpen] = useState(false);
 
   useEffect(() => {
-    const sectionIds = ["welcome", "about", "stacks", "projects", "contact"];
-    const sections = sectionIds
-      .map((id) => document.getElementById(id))
+    const sections = navLinks
+      .map(({ section }) => document.getElementById(section))
       .filter((section): section is HTMLElement => section instanceof HTMLElement);
 
     if (sections.length === 0) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const mostVisible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((left, right) => right.intersectionRatio - left.intersectionRatio)[0];
-        const sectionId = mostVisible?.target.id;
-        if (!sectionId || sectionId === "contact") return;
-        setActiveSection(sectionId);
-      },
-      { rootMargin: "-20% 0px -55% 0px", threshold: [0.1, 0.25, 0.5] },
-    );
-
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    // Native anchors land at the section's CSS scroll margin.
+    let thresholds: number[] = [];
+    let selected = -1;
+    const update = () => {
+      const next = Math.max(0, thresholds.findLastIndex(top => top <= window.scrollY));
+      if (next !== selected) {
+        selected = next;
+        setActiveSection(sections[next].id);
+      }
+    };
+    const measure = () => {
+      const y = window.scrollY;
+      thresholds = sections.map(section => {
+        const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+        return section.getBoundingClientRect().top + y - Math.max(margin + 1, window.innerHeight * 0.35);
+      });
+      update();
+    };
+    const observer = new ResizeObserver(measure);
+    sections.forEach(section => observer.observe(section));
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", measure);
+    measure();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", measure);
+    };
   }, []);
 
   const goToSection = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
     const section = document.querySelector(href);
     if (!(section instanceof HTMLElement)) return;
-    if (lenis) {
-      lenis.scrollTo(section, { offset: -76, duration: 1.15 });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      section.scrollIntoView({ behavior: "instant" });
       return;
     }
     section.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -61,6 +73,10 @@ export function Nav({ email }: { email: string }) {
   return (
     <header className="site-nav">
       <nav className="nav-links" aria-label="Primary">
+        <span className="nav-slider" aria-hidden style={{
+          width: `${100 / navLinks.length}%`,
+          transform: `translateX(${navLinks.findIndex(link => link.section === activeSection) * 100}%)`,
+        }} />
         {navLinks.map((link) => {
           const active = activeSection === link.section;
           return (
@@ -69,7 +85,7 @@ export function Nav({ email }: { email: string }) {
               href={link.href}
               className="nav-link"
               data-active={active}
-              aria-current={active ? "page" : undefined}
+              aria-current={active ? "location" : undefined}
               onClick={(event) => goToSection(event, link.href)}
             >
               <link.icon className="nav-link-icon" aria-hidden strokeWidth={2} />
@@ -90,14 +106,9 @@ export function Nav({ email }: { email: string }) {
           aria-haspopup="dialog"
           onClick={() => setHelloOpen((open) => !open)}
         >
-          <span className="nav-cta-shine" aria-hidden="true" />
-          <svg className="nav-cta-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3.5" y="5.5" width="17" height="13" rx="2.4" />
-            <path d="M4.2 7.4 12 12.6l7.8-5.2" />
-          </svg>
-          <span className="nav-cta-label" aria-hidden="true">
-            Say hello
-          </span>
+          <Mail className="nav-mail" size={18} aria-hidden />
+          <span className="nav-cta-label">Say hello</span>
+          <ArrowUpRight className="nav-arrow" size={17} aria-hidden />
         </button>
       </div>
 

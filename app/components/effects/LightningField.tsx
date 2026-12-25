@@ -43,7 +43,7 @@ export function LightningField() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+    if (reduced || window.matchMedia("(pointer: coarse)").matches) return;
 
     const context = canvas.getContext("2d");
     if (!context) return;
@@ -91,6 +91,7 @@ export function LightningField() {
     };
 
     const onPointer = (event: PointerEvent) => {
+      if (!visible) return;
       const now = performance.now();
       const dx = event.clientX - lastPointer.x;
       const dy = event.clientY - lastPointer.y;
@@ -176,10 +177,11 @@ export function LightningField() {
 
     let last = performance.now();
     const loop = (now: number) => {
-      if (!running) return;
+      if (!running || !visible) return;
       const dt = Math.min(34, now - last);
       last = now;
-      paint(dt);
+      if (visible && (bolts.length || ambientIn <= dt)) paint(dt);
+      else if (visible) ambientIn -= dt;
       frame = requestAnimationFrame(loop);
     };
 
@@ -187,7 +189,15 @@ export function LightningField() {
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
     const intersection = new IntersectionObserver(([entry]) => {
-      visible = Boolean(entry?.isIntersecting);
+      const next = Boolean(entry?.isIntersecting);
+      if (next === visible) return;
+      visible = next;
+      if (visible) {
+        last = performance.now();
+        frame = requestAnimationFrame(loop);
+      } else {
+        cancelAnimationFrame(frame);
+      }
     });
     intersection.observe(canvas);
     window.addEventListener(BOLT_EVENT, onBolt);

@@ -1,9 +1,24 @@
 "use client";
 
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { ArrowDownRight, ArrowUpRight, Download } from "lucide-react";
 import type { Profile } from "../data/types";
 import { HangingPhoto } from "./effects/HangingPhoto";
 import { LightningField } from "./effects/LightningField";
+
+function DhakaClock({ location }: { location: string }) {
+  const [time, setTime] = useState("--:--");
+  useEffect(() => {
+    const clock = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit",
+    });
+    const tick = () => setTime(clock.format(new Date()));
+    tick();
+    const timer = window.setInterval(tick, 10000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return <p className="hero-welcome">{location} <span>{time}</span></p>;
+}
 
 function Rise({
   text,
@@ -25,52 +40,15 @@ function Rise({
 
 export function Hero({ profile }: { profile: Profile }) {
   const heroRef = useRef<HTMLElement>(null);
-  const copyRef = useRef<HTMLDivElement>(null);
-  const portraitRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const orbA = useRef<HTMLDivElement>(null);
   const orbB = useRef<HTMLDivElement>(null);
   const bloomRef = useRef<HTMLDivElement>(null);
   const spotRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const hero = heroRef.current;
-    const copy = copyRef.current;
-    const portrait = portraitRef.current;
-    if (!hero || !copy || !portrait) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const mobile = window.matchMedia("(max-width: 960px)");
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const rect = hero.getBoundingClientRect();
-      const progress = Math.min(1, Math.max(0, -rect.top / (rect.height * 0.62)));
-      const fade = mobile.matches ? "1" : (1 - progress).toFixed(3);
-      copy.style.opacity = fade;
-      copy.style.transform = `translate3d(0, ${(-progress * 36).toFixed(1)}px, 0)`;
-      portrait.style.opacity = fade;
-      portrait.style.transform = `translate3d(0, ${(-progress * 18).toFixed(1)}px, 0)`;
-      const hint = hero.querySelector<HTMLElement>(".hero-scroll");
-      if (hint) hint.style.opacity = String(Math.max(0, 1 - progress * 2.4));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    mobile.addEventListener("change", update);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      mobile.removeEventListener("change", update);
-      cancelAnimationFrame(frame);
-    };
-  }, []);
-
   const onMove = (event: MouseEvent<HTMLElement>) => {
     const hero = heroRef.current;
-    if (!hero) return;
+    if (!hero || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const rect = hero.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
@@ -94,9 +72,9 @@ export function Hero({ profile }: { profile: Profile }) {
       <div className="hero-scrim" aria-hidden />
 
       <div className="hero-frame">
-        <div ref={copyRef} className="hero-copy">
-          <p className="hero-welcome">Welcome to the portfolio of</p>
-          <h1 className="hero-title">
+        <div className="hero-copy">
+          <DhakaClock location={profile.location} />
+          <h1 className="hero-title" aria-label={profile.name}>
             <span className="hero-name-desktop">
               <Rise text={profile.firstName} className="hero-name" />
               <Rise text={profile.lastName} className="hero-outline" delay={0.08} />
@@ -107,16 +85,28 @@ export function Hero({ profile }: { profile: Profile }) {
           </h1>
           <p className="hero-role">{profile.role}</p>
           <div className="hero-actions">
-            <a className="btn btn-solid btn-cv" href={profile.resume} download="CV - Ismail Hossain.pdf">
-              Download CV
+            <a className="btn btn-solid" href="#projects">
+              View projects <ArrowDownRight size={18} />
+            </a>
+            <a className="btn btn-ghost" href={profile.resume} download="CV - Ismail Hossain.pdf">
+              Download CV <Download size={15} />
             </a>
             <a className="btn btn-ghost" href={profile.github} target="_blank" rel="noreferrer">
-              GitHub
+              GitHub <ArrowUpRight size={15} />
             </a>
           </div>
         </div>
 
-        <div ref={portraitRef} className="hero-portrait">
+        <div className="hero-portrait">
+          <svg className="dial" viewBox="0 0 480 480" aria-hidden="true">
+            <circle cx="240" cy="240" r="222" strokeOpacity=".25" />
+            <circle cx="240" cy="240" r="205" pathLength="120" strokeDasharray=".12 .88" strokeWidth="7" />
+            <circle cx="240" cy="240" r="204" pathLength="12" strokeDasharray=".02 .98" strokeWidth="19" />
+            <g className="dial-hand">
+              <circle cx="240" cy="240" r="222" pathLength="360" strokeDasharray="46 314" strokeWidth="2" />
+              <circle cx="462" cy="240" r="5" fill="currentColor" />
+            </g>
+          </svg>
           <HangingPhoto
             src={profile.photo || "/me.jpg"}
             alt={profile.fullName}

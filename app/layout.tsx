@@ -27,7 +27,7 @@ const themeBoot = `try{var t=localStorage.getItem("portfolio-theme");if(t==="lig
 
 export const metadata: Metadata = {
   title: "Ismail AliF | Aspiring Software Engineer",
-  description: "Portfolio of Ismail AliF.",
+  description: "Explore Ismail Hossain AliF’s full-stack projects, offline-first web apps and desktop tools, built in Dhaka, Bangladesh.",
 };
 
 export const viewport: Viewport = {

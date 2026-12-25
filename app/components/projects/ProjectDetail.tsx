@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { Project } from "../../data/types";
 import { ProjectLinks } from "./ProjectLinks";
@@ -14,13 +14,27 @@ export function ProjectDetail({ project, index }: { project: Project; index: num
   const reduceMotion = useRef(false);
   const visibleIndex = screenshots.length ? screenshotIndex % screenshots.length : 0;
   const hasMultipleScreenshots = screenshots.length > 1;
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const viewer = useRef<HTMLDialogElement>(null);
+  const move = (delta: number) =>
+    setScreenshotIndex(current => (current + delta + screenshots.length) % screenshots.length);
+  const controls = hasMultipleScreenshots && (
+    <>
+      <button type="button" className="shot-btn" aria-label="Previous screenshot" onClick={() => move(-1)}>
+        <ChevronLeft size={18} />
+      </button>
+      <button type="button" className="shot-btn" aria-label="Next screenshot" onClick={() => move(1)}>
+        <ChevronRight size={18} />
+      </button>
+    </>
+  );
 
   useEffect(() => {
     reduceMotion.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }, []);
 
   const tilt = (event: MouseEvent<HTMLDivElement>) => {
-    if (reduceMotion.current) return;
+    if (reduceMotion.current || event.buttons || window.matchMedia("(hover: none)").matches) return;
     const frame = tiltRef.current;
     if (!frame) return;
     const rect = frame.getBoundingClientRect();
@@ -36,39 +50,43 @@ export function ProjectDetail({ project, index }: { project: Project; index: num
   return (
     <article
       id={`project-${project.id}`}
-      className={`project-row reveal-up${index % 2 ? " is-flip" : ""}`}
+      className={`project-row${index % 2 ? " is-flip" : ""}`}
       style={{ ["--accent" as string]: project.accent }}
     >
       <div className="project-visual">
         <div ref={tiltRef} className="shot-tilt" onMouseMove={tilt} onMouseLeave={resetTilt}>
           <div className="shot">
             <div className="shot-parallax">
-              <ProjectScreenshot project={project} imageIndex={visibleIndex} className="h-full w-full" />
+              <ProjectScreenshot project={project} imageIndex={visibleIndex} preview />
             </div>
             <div className="shot-glow" aria-hidden />
             <span className="shot-status">{project.status ?? "Live"}</span>
-            {hasMultipleScreenshots && (
-              <div className="shot-nav">
-                <button
-                  type="button"
-                  className="shot-btn"
-                  aria-label="Previous screenshot"
-                  onClick={() => setScreenshotIndex((current) => (current - 1 + screenshots.length) % screenshots.length)}
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  className="shot-btn"
-                  aria-label="Next screenshot"
-                  onClick={() => setScreenshotIndex((current) => (current + 1) % screenshots.length)}
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
+            {screenshots.length > 0 && (
+              <button type="button" className="shot-expand" aria-label={`Enlarge ${project.title} screenshot`}
+                onClick={() => { setGalleryOpen(true); viewer.current?.showModal(); }}>
+                <span className="shot-btn"><Maximize2 size={16} /></span>
+              </button>
             )}
+            {controls && <div className="shot-nav">{controls}</div>}
           </div>
         </div>
+        <dialog ref={viewer} onClose={() => setGalleryOpen(false)} className="gallery" aria-label={project.title}
+          onClick={event => { if (event.target === event.currentTarget) viewer.current?.close(); }}
+          onKeyDown={event => {
+            if (!hasMultipleScreenshots) return;
+            if (event.key === "ArrowLeft") move(-1);
+            if (event.key === "ArrowRight") move(1);
+          }}>
+          <header>
+            <strong>{project.title}</strong>
+            <span aria-live="polite">{visibleIndex + 1} / {screenshots.length}</span>
+            {controls}
+            <button type="button" className="shot-btn" aria-label="Close gallery" onClick={() => viewer.current?.close()}>
+              <X size={18} />
+            </button>
+          </header>
+          {galleryOpen && <ProjectScreenshot project={project} imageIndex={visibleIndex} />}
+        </dialog>
       </div>
 
       <div className="project-copy">

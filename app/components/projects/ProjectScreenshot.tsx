@@ -1,13 +1,16 @@
+import Image from "next/image";
 import type { Project } from "../../data/types";
 
 export function ProjectScreenshot({
   project,
   imageIndex = 0,
   className = "",
+  preview = false,
 }: {
   project: Project;
   imageIndex?: number;
   className?: string;
+  preview?: boolean;
 }) {
   const imageSrc = project.images?.[imageIndex];
 
@@ -24,9 +27,24 @@ export function ProjectScreenshot({
     );
   }
 
+  if (preview) {
+    return (
+      <Image
+        src={imageSrc}
+        alt={`${project.title} screenshot ${imageIndex + 1}`}
+        fill
+        sizes="(min-width: 980px) 560px, 92vw"
+        className="object-cover object-top"
+        draggable={false}
+      />
+    );
+  }
+
   return (
     <img
       src={imageSrc}
+      loading="lazy"
+      decoding="async"
       alt={`${project.title} screenshot ${imageIndex + 1}`}
       className={`object-cover object-top ${className}`}
       draggable={false}
