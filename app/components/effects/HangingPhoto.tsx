@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Signature } from "../Signature";
 import { BOLT_EVENT, type BoltDetail } from "./bolt";
 
 export function HangingPhoto({
@@ -17,6 +18,7 @@ export function HangingPhoto({
   const swingRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const [hintGone, setHintGone] = useState(false);
+  const [taps, setTaps] = useState(0);
   const [photoFailed, setPhotoFailed] = useState(false);
 
   useEffect(() => {
@@ -116,7 +118,7 @@ export function HangingPhoto({
       <div className="hang-pin" aria-hidden />
       <div ref={swingRef} className="hang-swing">
         <div className="hang-cord" aria-hidden />
-        <div ref={cardRef} className="hang-card">
+        <div onClick={() => setTaps(n => (n + 1) % 4)} ref={cardRef} className="hang-card">
           <div className="hang-clip" aria-hidden />
           <div className="hang-photo">
             {photoFailed ? (
@@ -133,12 +135,17 @@ export function HangingPhoto({
             <div className="hang-gloss" aria-hidden />
           </div>
           <div className="hang-caption">
-            <b>{nickname}</b>
-            <span>{name}</span>
+            <b aria-label={nickname}><Signature /></b>
+            <span>{taps === 3 ? "Still debugging gravity." : name}</span>
           </div>
         </div>
       </div>
-      <p className={`hang-hint${hintGone ? " is-gone" : ""}`}>Drag to swing</p>
+      <p className={`hang-hint${hintGone ? " is-gone" : ""}`}>
+        Drag to swing
+        <svg viewBox="0 0 70 42" aria-hidden="true">
+          <path d="M2 38Q50 40 52 4M40 14L52 3L61 17" />
+        </svg>
+      </p>
     </div>
   );
 }

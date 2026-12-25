@@ -98,6 +98,7 @@ export const projects: Project[] = [
       "Modeled fares, capacity, and route compatibility in Postgres with Prisma, including a FOR UPDATE lock so two people cannot claim the last seat at once.",
       "Shipped a React Router frontend on Vercel with an Express API on Render and Neon Postgres.",
     ],
+    note: "Two riders can see the same last seat. The database lock decides which booking gets it.",
     stack: ["React", "TypeScript", "Express", "PostgreSQL", "Prisma"],
     tags: [
       { label: "Full Stack", tone: "red" },
@@ -121,6 +122,7 @@ export const projects: Project[] = [
       "Added photo-to-routine import with canvas table detection and on-device Tesseract OCR, including merged cells and group rows.",
       "Tracks attended / missed / cancelled classes and warns when a course is approaching your minimum percentage.",
     ],
+    note: "A merged cell can cover multiple periods. Reading the table layout matters as much as reading the text.",
     stack: ["TypeScript", "React", "PWA", "IndexedDB"],
     tags: [
       { label: "PWA", tone: "purple" },
@@ -144,6 +146,7 @@ export const projects: Project[] = [
       "MongoDB isn’t relational, so I handled cascade deletes in the controllers.",
       "Locked down API routes with JWT so only signed-in users can post or chat.",
     ],
+    note: "Deleting a post also means deciding what happens to the comments that point to it.",
     stack: ["React", "Node.js", "Express", "MongoDB", "JWT"],
     tags: [
       { label: "MERN", tone: "blue" },
@@ -167,6 +170,7 @@ export const projects: Project[] = [
       "Ran those calls through Next.js API routes so the Gemini key stays on the server.",
       "Paste a posting and get a quick read before you waste time applying.",
     ],
+    note: "The browser sends the listing to a server route. The API key stays there, even when the result comes back.",
     stack: ["Next.js", "TypeScript", "Gemini AI"],
     tags: [
       { label: "Next.js", tone: "blue" },
@@ -190,6 +194,7 @@ export const projects: Project[] = [
       "Used Laravel Sanctum for API auth so the React frontend can talk to the backend securely.",
       "Each person gets a dashboard of their own balance without spreadsheet math.",
     ],
+    note: "A useful check for a split bill: the total owed should equal the total due.",
     stack: ["Laravel", "React", "TypeScript"],
     tags: [
       { label: "Laravel", tone: "red" },
@@ -213,6 +218,7 @@ export const projects: Project[] = [
       "Used Tailwind so the layout works on phone and desktop without a separate stylesheet.",
       "Vite hot reload kept client revisions short.",
     ],
+    note: "For someone looking for a print shop on their phone, the address is as important as the machine list.",
     stack: ["React", "Tailwind CSS", "Vite"],
     tags: [
       { label: "React", tone: "blue" },
@@ -235,6 +241,7 @@ export const projects: Project[] = [
       "Added lossless and optimal export modes so you can keep quality or hit a smaller target size.",
       "Supports multi-clip import, speed changes, merge/split, undo/redo, and keyboard shortcuts for fast editing.",
     ],
+    note: "A quick trim and a smaller file are different jobs. The export settings give each its own path.",
     stack: ["Electron", "TypeScript", "React"],
     tags: [
       { label: "Electron", tone: "blue" },
@@ -257,6 +264,7 @@ export const projects: Project[] = [
       "Pushed the zip to the user's own Google Drive with OAuth 2.0 and no third-party cloud in the middle.",
       "Built it to automatically back up game save files without the manual work.",
     ],
+    note: "Packing a folder first turns a collection of files into one upload.",
     stack: ["Python", "Google Drive API"],
     tags: [
       { label: "Python", tone: "yellow" },
@@ -279,6 +287,7 @@ export const projects: Project[] = [
       "Click to place walls, start, and end, then watch it find the shortest path cell by cell.",
       "Used vanilla HTML, CSS, and JavaScript to get a clearer feel for the DOM.",
     ],
+    note: "The first visit to a cell gives its shortest distance because the search expands one layer at a time.",
     stack: ["HTML", "CSS", "JavaScript"],
     tags: [
       { label: "JavaScript", tone: "yellow" },

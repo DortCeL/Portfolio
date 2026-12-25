@@ -53,11 +53,23 @@ export function About({ profile }: { profile: Profile }) {
         <div className="about-merge">
           <div className="bio reveal-up">
             {paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+              <p key={paragraph}>
+                {paragraph.split(/(Computer Science & Engineering|TypeScript, React.js, and Node.js|one tiny mistake|clear communication)/g)
+                  .map((part, i) => i % 2 ? <mark key={i}>{part}</mark> : part)}
+              </p>
             ))}
+            <div className="margin-notes">
+              {profile.traits.map(trait => (
+                <details key={trait.label}>
+                  <summary>{trait.label}</summary>
+                  {trait.note}
+                </details>
+              ))}
+            </div>
           </div>
 
           <aside className="about-side reveal-up">
+            <p className="kicker">Education</p>
             <ol className="edu-path" aria-label="Education path">
               {path.map((stop) => (
                 <li key={stop.key} className="edu-stop">

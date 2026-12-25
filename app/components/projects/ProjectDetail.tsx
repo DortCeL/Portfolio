@@ -55,6 +55,10 @@ export function ProjectDetail({ project, index }: { project: Project; index: num
     >
       <div className="project-visual">
         <div ref={tiltRef} className="shot-tilt" onMouseMove={tilt} onMouseLeave={resetTilt}>
+          <div className="window-bar" aria-hidden>
+            <i /> {project.title}
+            <span>{screenshots.length > 0 && `${visibleIndex + 1} / ${screenshots.length}`}</span>
+          </div>
           <div className="shot">
             <div className="shot-parallax">
               <ProjectScreenshot project={project} imageIndex={visibleIndex} preview />
@@ -91,7 +95,7 @@ export function ProjectDetail({ project, index }: { project: Project; index: num
 
       <div className="project-copy">
         <p className="project-index" aria-hidden>
-          {String(index + 1).padStart(2, "0")}
+          File {String(index + 1).padStart(2, "0")}
         </p>
         <h3>{project.title}</h3>
         <p className="project-sub">{project.subtitle}</p>
@@ -100,6 +104,10 @@ export function ProjectDetail({ project, index }: { project: Project; index: num
             <p key={point}>{point}</p>
           ))}
         </div>
+        {project.note && <details className="build-note">
+          <summary>Build note</summary>
+          <p>{project.note}</p>
+        </details>}
         <ProjectTags project={project} />
         <div className="project-actions">
           <ProjectLinks project={project} />

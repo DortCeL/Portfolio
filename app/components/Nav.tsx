@@ -20,7 +20,7 @@ export function Nav() {
   const [activeSection, setActiveSection] = useState("welcome");
 
   useEffect(() => {
-    const sections = navLinks
+    const sections = [...navLinks, { section: "contact" }]
       .map(({ section }) => document.getElementById(section))
       .filter((section): section is HTMLElement => section instanceof HTMLElement);
 
@@ -42,6 +42,7 @@ export function Nav() {
         const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
         return section.getBoundingClientRect().top + y - Math.max(margin + 1, window.innerHeight * 0.35);
       });
+      thresholds[thresholds.length - 1] = Math.min(thresholds.at(-1)!, document.documentElement.scrollHeight - innerHeight - 2);
       update();
     };
     const observer = new ResizeObserver(measure);
@@ -73,6 +74,7 @@ export function Nav() {
       <nav className="nav-links" aria-label="Primary">
         <span className="nav-slider" aria-hidden style={{
           width: `${100 / navLinks.length}%`,
+          opacity: activeSection === "contact" ? 0 : 1,
           transform: `translateX(${navLinks.findIndex(link => link.section === activeSection) * 100}%)`,
         }} />
         {navLinks.map((link) => {
@@ -95,7 +97,7 @@ export function Nav() {
 
       <div className="nav-tools">
         <ThemeToggle />
-        <a href="#contact" className="nav-cta" aria-label="Contact Me" onClick={(event) => goToSection(event, "#contact")}>
+        <a href="#contact" className="nav-cta" aria-current={activeSection === "contact" ? "location" : undefined} aria-label="Contact Me" onClick={(event) => goToSection(event, "#contact")}>
           <Mail className="nav-mail" size={18} aria-hidden />
           <span className="nav-cta-label">Contact Me</span>
           <ArrowUpRight className="nav-arrow" size={17} aria-hidden />

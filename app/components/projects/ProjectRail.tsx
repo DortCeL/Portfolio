@@ -96,6 +96,7 @@ export function ProjectRail({ projects }: { projects: RailProject[] }) {
                   onClick={() => jumpTo(project)}
                 >
                   <span className="project-rail-mark" />
+                  <span className="rail-tab">{number} / {project.title}</span>
                 </button>
               </li>
             );

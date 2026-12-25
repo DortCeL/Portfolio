@@ -17,7 +17,7 @@ export function Portfolio({ content }: { content: SiteContent }) {
       <main>
         <Hero profile={content.profile} />
         <About profile={content.profile} />
-        <Stacks skills={content.profile.skills} tools={content.profile.tools} />
+        <Stacks projects={content.projects} skills={content.profile.skills} tools={content.profile.tools} />
         <Work projects={content.projects} />
       </main>
       <Footer profile={content.profile} />

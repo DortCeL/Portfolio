@@ -148,16 +148,11 @@
 .site-nav .theme-toggle:hover { background: rgb(var(--fg-rgb) / .08); }
 
 .nav-cta {
-  background: var(--action);
-  color: var(--bg);
   height: 2.6rem;
   padding-inline: 1.1rem .9rem;
   border-radius: 999px;
 }
 
-.nav-cta:is(:hover, :focus-visible, [aria-expanded="true"]) {
-  box-shadow: 0 0 22px rgb(var(--action-rgb) / .32);
-}
 .nav-mail { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -417,13 +412,21 @@
   transform: translateY(-2px);
 }
 
-.btn-solid {
-  background: var(--fg);
+.nav-cta, .btn-solid, .link-pill-solid, .contact-send {
+  background: var(--action-gradient) 15% center / 140% 100%;
   color: var(--on-solid);
+  box-shadow: inset 0 1px 0 #ffffff30, 0 3px 8px rgb(var(--action-rgb) / .1);
 }
 
-.btn-solid:hover {
-  background: var(--solid-hover);
+:is(.nav-cta, .btn-solid, .link-pill-solid, .contact-send):is(:hover, :focus-visible) {
+  background-position: 100% center;
+  box-shadow: inset 0 1px 0 #ffffff40, 0 4px 14px rgb(var(--action-rgb) / .24);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-cta, .btn-solid, .project-actions .link-pill-solid, .contact-send {
+    transition: background-position .35s ease, box-shadow .25s ease, transform .2s ease;
+  }
 }
 
 .btn-ghost {
@@ -988,20 +991,12 @@ html[data-theme="light"] .shot-btn:hover {
   text-transform: uppercase;
 }
 
-.link-pill:hover {
+.link-pill:not(.link-pill-solid):hover {
   border-color: rgb(var(--action-rgb) / 0.55);
   background: rgb(var(--wash) / 0.05);
 }
 
-.link-pill-solid {
-  border-color: var(--fg);
-  background: var(--fg);
-  color: var(--on-solid);
-}
-
-.link-pill-solid:hover {
-  background: var(--solid-hover);
-}
+.link-pill-solid { border-color: transparent; color: var(--on-solid); }
 
 .link-pill.is-disabled {
   opacity: 0.6;
@@ -1246,167 +1241,6 @@ html[data-theme="light"] .shot-btn:hover {
   margin-bottom: 0.85rem;
 }
 
-.stack-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr));
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.stack-card {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  min-height: 5.1rem;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  border: 1px solid rgb(var(--wash) / 0.1);
-  border-radius: 1rem;
-  background:
-    linear-gradient(160deg, rgb(var(--wash) / 0.07), transparent 55%),
-    rgb(var(--wash) / 0.025);
-  padding: 0.95rem 0.95rem 0.85rem;
-  cursor: default;
-  overflow-wrap: anywhere;
-}
-
-.stack-card--skill {
-  border-color: rgb(var(--action-rgb) / 0.14);
-}
-
-.stack-card--tool {
-  border-color: rgb(var(--secondary-rgb) / 0.18);
-}
-
-.stack-card-glow {
-  position: absolute;
-  inset: auto -20% -45% auto;
-  z-index: 0;
-  width: 7rem;
-  height: 7rem;
-  border-radius: 50%;
-  opacity: .55;
-  pointer-events: none;
-}
-
-.stack-card--skill .stack-card-glow {
-  background: radial-gradient(circle, rgb(var(--action-rgb) / .28), transparent 70%);
-}
-
-.stack-card--tool .stack-card-glow {
-  background: radial-gradient(circle, rgb(var(--secondary-rgb) / .3), transparent 70%);
-  inset: auto auto -45% -20%;
-}
-
-.stack-card-icon {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.55rem;
-  height: 1.55rem;
-  color: var(--icon);
-  font-size: 1.35rem;
-  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.18));
-}
-
-.stack-card-icon svg {
-  width: 1.35rem;
-  height: 1.35rem;
-}
-
-.stack-card-mark {
-  display: block;
-  width: 1.55rem;
-  height: 0.2rem;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--action), transparent);
-}
-
-.stack-card--tool .stack-card-mark {
-  background: linear-gradient(90deg, var(--secondary), transparent);
-}
-
-.stack-card-label {
-  position: relative;
-  z-index: 1;
-  color: rgb(var(--fg-rgb) / 0.92);
-  font-size: 0.95rem;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-}
-
-.stack-card:hover {
-  border-color: rgb(var(--action-rgb) / 0.4);
-  background:
-    linear-gradient(160deg, rgb(var(--action-rgb) / 0.1), transparent 60%),
-    rgb(var(--wash) / 0.04);
-}
-
-.stack-card--tool:hover {
-  border-color: rgb(var(--secondary-rgb) / 0.45);
-  background:
-    linear-gradient(160deg, rgb(var(--secondary-rgb) / 0.12), transparent 60%),
-    rgb(var(--wash) / 0.04);
-}
-
-@media (max-width: 720px) {
-  .stack-panels {
-    gap: 1.5rem;
-  }
-
-  .stack-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.4rem;
-  }
-
-  .stack-card {
-    min-height: 0;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.28rem;
-    padding: 0.48rem 0.3rem 0.42rem;
-    border-radius: 0.7rem;
-    text-align: center;
-  }
-
-  .stack-card--wide {
-    grid-column: span 2;
-  }
-
-  .stack-card-icon {
-    width: 1.15rem;
-    height: 1.15rem;
-    font-size: 1.15rem;
-  }
-
-  .stack-card-icon svg {
-    width: 1.15rem;
-    height: 1.15rem;
-  }
-
-  .stack-card-mark {
-    width: 1.15rem;
-  }
-
-  .stack-card-label {
-    font-size: 0.68rem;
-    line-height: 1.15;
-    max-width: 100%;
-  }
-
-  .stack-card-glow {
-    width: 3.2rem;
-    height: 3.2rem;
-  }
-}
-
 .back-to-top {
   position: fixed;
   right: max(1.1rem, env(safe-area-inset-right, 0px) + 1.1rem);
@@ -1470,8 +1304,6 @@ html[data-theme="light"] .shot-btn:hover {
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .stack-card { transition: transform .2s ease; }
-  .stack-card:hover { transform: translateY(-4px); }
 }
 
 @media (pointer: coarse) {
@@ -1685,28 +1517,6 @@ html[data-theme="light"] .glass-card {
   border-color: rgb(var(--wash) / 0.14);
 }
 
-html[data-theme="light"] .stack-card {
-  border-color: rgb(var(--wash) / 0.2);
-  background:
-    linear-gradient(160deg, #ffffff, transparent 58%),
-    #fffaf1;
-  box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.8) inset,
-    0 14px 34px rgb(18 20 26 / 0.1);
-}
-
-html[data-theme="light"] .stack-card--skill {
-  border-color: rgb(var(--action-rgb) / 0.38);
-}
-
-html[data-theme="light"] .stack-card--tool {
-  border-color: rgb(var(--secondary-rgb) / 0.4);
-}
-
-html[data-theme="light"] .stack-card-label {
-  color: rgb(var(--fg-rgb) / 0.96);
-}
-
 html[data-theme="light"] .band + .band {
   border-top-color: rgb(var(--wash) / 0.14);
 }
@@ -1770,8 +1580,7 @@ html[data-theme="light"] .btn-ghost {
   padding-left: .9rem;
 }
 .hero-role { font-weight: 600; }
-.hero-actions .btn-solid { background: var(--action); color: var(--bg); }
-.hero-actions .btn-solid:hover { background: var(--fg); }
+
 .dial {
   position: absolute;
   width: 108%;
@@ -1881,11 +1690,9 @@ html:has(.gallery[open]) { overflow: hidden; }
   gap: 1rem;
   border-radius: 2rem;
   padding: .85rem 1.4rem;
-  background: var(--action);
-  color: var(--on-solid);
   font-weight: 600;
 }
-.contact-send:hover, .contact-email button:hover {
+.contact-email button:hover {
   background: var(--fg);
   color: var(--bg);
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { ArrowDownRight, ArrowUpRight, Download } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, FileDown, Sun, Moon } from "lucide-react";
+import { FaGithub } from "react-icons/fa6";
 import type { Profile } from "../data/types";
 import { HangingPhoto } from "./effects/HangingPhoto";
 import { LightningField } from "./effects/LightningField";
@@ -17,7 +18,9 @@ function DhakaClock({ location }: { location: string }) {
     const timer = window.setInterval(tick, 10000);
     return () => window.clearInterval(timer);
   }, []);
-  return <p className="hero-welcome">{location} <span>{time}</span></p>;
+  const hour = Number(time.slice(0, 2));
+  const Sky = hour >= 6 && hour < 18 ? Sun : Moon;
+  return <p className="hero-welcome">{location} <span><Sky size={15} aria-hidden /> {time}</span></p>;
 }
 
 function Rise({
@@ -89,10 +92,10 @@ export function Hero({ profile }: { profile: Profile }) {
               View projects <ArrowDownRight size={18} />
             </a>
             <a className="btn btn-ghost" href={profile.resume} download="CV - Ismail Hossain.pdf">
-              Download CV <Download size={15} />
+              Download CV <FileDown size={17} />
             </a>
-            <a className="btn btn-ghost" href={profile.github} target="_blank" rel="noreferrer">
-              GitHub <ArrowUpRight size={15} />
+            <a className="btn btn-ghost" aria-label="GitHub" href={profile.github} target="_blank" rel="noreferrer">
+              <FaGithub aria-hidden /> GitHub <ArrowUpRight size={15} />
             </a>
           </div>
         </div>

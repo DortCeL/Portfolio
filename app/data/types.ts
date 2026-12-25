@@ -7,6 +7,7 @@ export type Project = {
   title: string;
   subtitle: string;
   description: string[];
+  note?: string;
   stack: string[];
   tags: ProjectTag[];
   github?: string;

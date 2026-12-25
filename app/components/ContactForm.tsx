@@ -1,11 +1,21 @@
 "use client";
 
-import { Send } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { MailCheck, Send } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 
 type SendState = "idle" | "sending" | "sent" | "error";
 
 export function ContactForm({ ownerEmail }: { ownerEmail: string }) {
+  const [date, setDate] = useState("");
+  useEffect(() => {
+    const format = new Intl.DateTimeFormat("en-GB", {
+      day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Dhaka",
+    });
+    const refresh = () => setDate(format.format(new Date()));
+    refresh();
+    const timer = window.setInterval(refresh, 60000);
+    return () => window.clearInterval(timer);
+  }, []);
   const [sendState, setSendState] = useState<SendState>("idle");
   const [errorText, setErrorText] = useState("");
 
@@ -56,10 +66,13 @@ export function ContactForm({ ownerEmail }: { ownerEmail: string }) {
 
   return (
     <form
-      className="contact-form"
+      className="contact-form postcard"
       onSubmit={sendMessage}
       onInput={() => setSendState("idle")}
     >
+      <div className="postmark" aria-hidden>
+        <span>Dhaka</span><b>{date}</b><span>Bangladesh</span>
+      </div>
       <label>
         Your email
         <input type="email" name="email" required autoComplete="email"
@@ -75,7 +88,7 @@ export function ContactForm({ ownerEmail }: { ownerEmail: string }) {
         <Send size={17} aria-hidden />
       </button>
       <p role="status">
-        {sendState === "sent" && "Message sent. I’ll get back to you soon."}
+        {sendState === "sent" && <span className="sent-mark"><MailCheck size={22} /> Message sent</span>}
         {sendState === "error" && errorText}
       </p>
     </form>

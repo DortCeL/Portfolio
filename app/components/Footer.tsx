@@ -2,6 +2,8 @@
 
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { FaGithub, FaLinkedin, FaFacebook, FaYoutube } from "react-icons/fa6";
+import { Colophon } from "./Colophon";
+import { Signature } from "./Signature";
 import { ContactForm } from "./ContactForm";
 import { useState } from "react";
 import type { Profile } from "../data/types";
@@ -56,8 +58,10 @@ export function Footer({ profile }: { profile: Profile }) {
       </section>
       <footer className="site-footer">
         <div className="band-inner footer-inner">
+          <Signature />
           <p>&copy; {new Date().getFullYear()} {profile.fullName}</p>
           <p>{profile.role} &middot; {profile.location}</p>
+          <Colophon profile={profile} />
         </div>
       </footer>
     </>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp } from "lucide-react";
+import { Send } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export function BackToTop() {
@@ -33,7 +33,7 @@ export function BackToTop() {
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
       })}
     >
-      <ArrowUp className="h-4 w-4" strokeWidth={2.4} />
+      <Send className="h-4 w-4" strokeWidth={2.4} />
     </button>
   );
 }
