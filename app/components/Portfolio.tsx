@@ -13,7 +13,7 @@ export function Portfolio({ content }: { content: SiteContent }) {
     <div className="site">
       <div className="scroll-progress" aria-hidden />
       <CursorRing />
-      <Nav email={content.profile.email} />
+      <Nav />
       <main>
         <Hero profile={content.profile} />
         <About profile={content.profile} />

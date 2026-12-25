@@ -109,7 +109,7 @@ export const projects: Project[] = [
     live: "https://oi-tesla-red.vercel.app/",
     status: "Live",
     images: ["/oi-tesla-2.png", "/oi-tesla.png"],
-    accent: "#ef4444",
+    accent: "#d77c58",
     panel: "#1a1212",
   },
   {
@@ -132,7 +132,7 @@ export const projects: Project[] = [
     live: "https://attendance-tracker-ismail-alif.vercel.app",
     status: "Live",
     images: ["/attendance.png"],
-    accent: "#8b5cf6",
+    accent: "#959f76",
     panel: "#17141f",
   },
   {
@@ -155,7 +155,7 @@ export const projects: Project[] = [
     live: "https://gamebook-alif.vercel.app",
     status: "In progress",
     images: ["/gamebook.png"],
-    accent: "#facc15",
+    accent: "#ce9c55",
     panel: "#1a1710",
   },
   {
@@ -178,7 +178,7 @@ export const projects: Project[] = [
     live: "https://sketchy-job.vercel.app/",
     status: "Live",
     images: ["/sketchy.png"],
-    accent: "#a78bfa",
+    accent: "#ad9180",
     panel: "#17141f",
   },
   {
@@ -201,7 +201,7 @@ export const projects: Project[] = [
     live: "https://tripsplit-y7x6.onrender.com/",
     status: "Complete",
     images: ["/ss_1.png", "/ss_2.png"],
-    accent: "#fb7185",
+    accent: "#d48772",
     panel: "#1a1214",
   },
   {
@@ -223,7 +223,7 @@ export const projects: Project[] = [
     live: "https://ath-printing.vercel.app",
     status: "Live",
     images: ["/ath_1.png", "/ath_2.png", "/ath_3.png", "/ath_4.png"],
-    accent: "#34d399",
+    accent: "#86a58b",
     panel: "#101816",
   },
   {
@@ -245,7 +245,7 @@ export const projects: Project[] = [
     github: "https://github.com/DortCeL/EZ-Clip",
     status: "Release",
     images: ["/ez-clip.png"],
-    accent: "#38bdf8",
+    accent: "#859d98",
     panel: "#10161c",
   },
   {
@@ -267,7 +267,7 @@ export const projects: Project[] = [
     github: "https://github.com/DortCeL/DriveBackup",
     images: ["/drive_backup.jpg"],
     status: "Live",
-    accent: "#38bdf8",
+    accent: "#a8aa7d",
     panel: "#10161c",
   },
   {
@@ -290,7 +290,7 @@ export const projects: Project[] = [
     live: "https://bfs-visualizer-alif-op.vercel.app",
     images: ["/bfs.png"],
     status: "Live",
-    accent: "#fb923c",
+    accent: "#df935f",
     panel: "#1a1410",
   },
 ];

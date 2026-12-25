@@ -8,7 +8,7 @@ function applyTheme(next: Theme) {
   document.documentElement.dataset.theme = next;
   localStorage.setItem("portfolio-theme", next);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", next === "light" ? "#f3efe6" : "#090b10");
+  if (meta) meta.setAttribute("content", next === "light" ? "#f6f3eb" : "#171815");
 }
 
 function revealTheme(next: Theme, x: number, y: number) {

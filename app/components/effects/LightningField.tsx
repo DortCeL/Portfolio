@@ -149,10 +149,10 @@ export function LightningField() {
         }
         const alpha = bolt.life / bolt.maxLife;
         const light = document.documentElement.dataset.theme === "light";
-        const aura = light ? "rgba(14, 116, 144, 0.55)" : "rgba(126, 231, 255, 0.62)";
-        const core = light ? "#1c1e24" : "#f4fbff";
-        const forkColor = light ? "#8a5a32" : "#d7c4ff";
-        const tipRgb = light ? "28, 30, 36" : "244, 251, 255";
+        const aura = light ? "rgba(163, 52, 19, 0.34)" : "rgba(255, 149, 107, 0.42)";
+        const core = light ? "#302e25" : "#fff0d9";
+        const forkColor = light ? "#505f38" : "#ffc09f";
+        const tipRgb = light ? "48, 46, 37" : "255, 240, 217";
         drawPath(bolt.points, bolt.width + 4.2, aura, alpha * 0.72, 26);
         drawPath(bolt.points, bolt.width + 0.4, core, Math.min(1, alpha * 1.1), 12);
         for (const fork of bolt.forks) {

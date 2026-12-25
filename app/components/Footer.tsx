@@ -1,5 +1,8 @@
 "use client";
 
+import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { FaGithub, FaLinkedin, FaFacebook, FaYoutube } from "react-icons/fa6";
+import { ContactForm } from "./ContactForm";
 import { useState } from "react";
 import type { Profile } from "../data/types";
 
@@ -17,51 +20,46 @@ export function Footer({ profile }: { profile: Profile }) {
   };
 
   const links = [
-    { label: "Resume", href: profile.resume, download: true },
-    { label: "GitHub", href: profile.github },
-    { label: "LinkedIn", href: profile.linkedin },
-    { label: "Facebook", href: profile.facebook },
-    { label: "YouTube", href: profile.youtube },
+    { label: "GitHub", href: profile.github, Icon: FaGithub },
+    { label: "LinkedIn", href: profile.linkedin, Icon: FaLinkedin },
+    { label: "Facebook", href: profile.facebook, Icon: FaFacebook },
+    { label: "YouTube", href: profile.youtube, Icon: FaYoutube },
   ].filter((link) => Boolean(link.href));
 
   return (
-    <footer id="contact" className="site-footer">
-      <div className="band-inner footer-inner">
-        <div className="footer-main">
-          <div className="footer-brand">
-            <p className="footer-name">{profile.fullName}</p>
-            <p className="footer-role">{profile.role}</p>
-            <p className="footer-place">{profile.location}</p>
-          </div>
-
-          <div className="footer-contact">
-            <button type="button" className="footer-email" onClick={copyEmail}>
-              {copied ? "Email copied" : profile.email}
-            </button>
-            <div className="footer-links">
-              {links.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className="footer-link"
-                  {...(link.download
-                    ? { download: "CV - Ismail Hossain.pdf" }
-                    : { target: "_blank", rel: "noreferrer" })}
-                >
-                  {link.label}
+    <>
+      <section id="contact" aria-labelledby="contact-title">
+        <div className="band-inner contact-layout">
+          <div className="contact-details">
+            <h2 id="contact-title">Contact <em>me.</em></h2>
+            <div className="contact-email">
+              <a href={`mailto:${profile.email}`}>{profile.email}</a>
+              <button type="button" onClick={copyEmail} aria-label="Copy email address" title="Copy email">
+                {copied ? <Check size={18} /> : <Copy size={18} />}
+              </button>
+              <span role="status" className="sr-only">{copied && "Copied!"}</span>
+            </div>
+            <nav className="contact-socials" aria-label="Social profiles">
+              {links.map(({ label, href, Icon }) => (
+                <a key={label} data-platform={label} href={href} target="_blank" rel="noreferrer">
+                  <span>
+                    <ArrowUpRight size={14} aria-hidden />
+                    <Icon aria-hidden />
+                    {label}
+                  </span>
                 </a>
               ))}
-            </div>
+            </nav>
           </div>
+          <ContactForm ownerEmail={profile.email} />
         </div>
-
-        <div className="footer-bottom">
-          <p className="legal">© {new Date().getFullYear()} {profile.fullName}</p>
-          <a className="footer-top" href="#welcome">
-            Back to top
-          </a>
+      </section>
+      <footer className="site-footer">
+        <div className="band-inner footer-inner">
+          <p>&copy; {new Date().getFullYear()} {profile.fullName}</p>
+          <p>{profile.role} &middot; {profile.location}</p>
         </div>
-      </div>
-    </footer>
+      </footer>
+    </>
   );
 }

@@ -2,7 +2,6 @@
 
 import { ArrowUpRight, FolderKanban, House, Layers, Mail, UserRound, type LucideIcon } from "lucide-react";
 import { useEffect, useState, type MouseEvent } from "react";
-import { HelloDialog } from "./HelloDialog";
 import { ThemeToggle } from "./ThemeToggle";
 
 const navLinks: readonly {
@@ -17,9 +16,8 @@ const navLinks: readonly {
   { href: "#projects", label: "Projects", section: "projects", icon: FolderKanban },
 ];
 
-export function Nav({ email }: { email: string }) {
+export function Nav() {
   const [activeSection, setActiveSection] = useState("welcome");
-  const [helloOpen, setHelloOpen] = useState(false);
 
   useEffect(() => {
     const sections = navLinks
@@ -97,22 +95,12 @@ export function Nav({ email }: { email: string }) {
 
       <div className="nav-tools">
         <ThemeToggle />
-        <button
-          type="button"
-          data-hello-trigger
-          className="nav-cta"
-          aria-label="Say hello"
-          aria-expanded={helloOpen}
-          aria-haspopup="dialog"
-          onClick={() => setHelloOpen((open) => !open)}
-        >
+        <a href="#contact" className="nav-cta" aria-label="Contact Me" onClick={(event) => goToSection(event, "#contact")}>
           <Mail className="nav-mail" size={18} aria-hidden />
-          <span className="nav-cta-label">Say hello</span>
+          <span className="nav-cta-label">Contact Me</span>
           <ArrowUpRight className="nav-arrow" size={17} aria-hidden />
-        </button>
+        </a>
       </div>
-
-      {helloOpen && <HelloDialog open ownerEmail={email} onClose={() => setHelloOpen(false)} />}
     </header>
   );
 }
